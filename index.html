@@ -72,8 +72,12 @@
   .qty-input{width:92px;min-height:54px;border-radius:15px;border:1px solid rgba(255,255,255,.28);
     background:rgba(10,4,28,.55);color:#fff;font:inherit;font-size:28px;font-weight:900;text-align:center}
   .searchbox{width:100%;min-height:54px;border-radius:16px;border:1px solid rgba(255,255,255,.24);
-    background:rgba(10,4,28,.55);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:0 16px;text-transform:uppercase}
+    background:rgba(10,4,28,.55);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:0 16px}
   .searchbox::placeholder{color:#a99bd6;text-transform:none}
+  .namesbox{width:100%;border-radius:16px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(10,4,28,.55);color:#fff;font:inherit;font-size:16.5px;font-weight:600;
+    padding:13px 16px;line-height:1.5;resize:vertical;min-height:104px}
+  .namesbox::placeholder{color:#a99bd6}
   .batch-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .batch-actions .ghostbtn{margin-bottom:0}
   .track-summary{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
@@ -331,12 +335,17 @@
       <input class="qty-range" id="cards-qty-range" type="range" min="1" max="100" step="1" value="4"
         aria-label="Ajustar quantidade de cartelas" oninput="setCardsQty(this.value, true)">
       <p class="hint" style="text-align:center">De 1 a 100 cartelas de papel de bingo 75, sem repetir cartela nem código. Ideal para festa da igreja: gere, copie os links e envie um para cada jogador.</p>
+      <label class="lbl" for="card-names">Nomes nas cartelas <span style="color:#a99bd6;font-weight:600">(opcional)</span></label>
+      <textarea class="namesbox" id="card-names" rows="4" maxlength="4100" autocomplete="off"
+        placeholder="Um nome por linha, na ordem das cartelas. Ex.:&#10;Maria&#10;João Pedro&#10;Dona Ana"
+        oninput="updateNamesHint()"></textarea>
+      <p class="hint" id="names-hint">Quem tiver nome é identificado pelo nome na lista, no link, na busca e no aviso de vencedor. Linha em branco ou cartela sem nome mantém o código. Nomes repetidos ganham um número (Maria, Maria 2…).</p>
       <button class="bigbtn" id="generate-cards" onclick="generateCardsUI()">Gerar cartelas</button>
       <label class="check"><input type="checkbox" id="automark-on-2" onchange="setAutoMark(this.checked)"> Marcar automaticamente conforme as pedras saem</label>
       <div id="batch-card" style="display:none">
-        <label class="lbl" for="card-search">Buscar cartela pelo código</label>
-        <input class="searchbox" id="card-search" type="search" maxlength="12" autocomplete="off"
-          placeholder="Ex.: ABC234" oninput="setCardSearch(this.value)">
+        <label class="lbl" for="card-search">Buscar cartela pelo nome ou código</label>
+        <input class="searchbox" id="card-search" type="search" maxlength="40" autocomplete="off"
+          placeholder="Ex.: Maria ou ABC234" oninput="setCardSearch(this.value)">
         <p class="hint" id="cards-count"></p>
         <div class="batch-actions">
           <button class="ghostbtn" onclick="copyAllCardLinks()">Copiar todos os links</button>
@@ -360,7 +369,7 @@
   <!-- CARTELA COMPARTILHADA -->
   <section class="screen" id="scr-shared">
     <div class="card" style="text-align:center">
-      <h2 style="margin:4px 0 6px;font-size:24px;font-weight:900">Sua cartela chegou!</h2>
+      <h2 id="shared-title" style="margin:4px 0 6px;font-size:24px;font-weight:900">Sua cartela chegou!</h2>
       <p class="hint" style="margin:0">Esta é a sua cartela: <strong>toque em cada número para carimbar</strong> quando ele for anunciado. Toque de novo para desfazer. Suas marcações ficam salvas neste celular, e o app avisa aqui se você fizer linha ou cartela cheia. Boa sorte!</p>
     </div>
     <div id="shared-list"></div>
@@ -478,6 +487,29 @@ function isValidCardGrid(grid) {
   return true;
 }
 var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/* Nome da cartela: identificação principal quando informado (o código
+   único continua existindo como reserva para busca e desempate). */
+function sanitizeCardName(name) {
+  return String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+/* Um nome por linha, na ordem das cartelas. Linha em branco no meio =
+   aquela cartela fica sem nome; linhas vazias do fim são ignoradas. */
+function parseCardNames(text) {
+  var lines = String(text == null ? '' : text).split(/\r?\n/)
+    .map(sanitizeCardName).slice(0, 100);
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  return lines;
+}
+function cardLabel(card) {
+  var name = card && sanitizeCardName(card.name);
+  return name || (card ? String(card.code) : '');
+}
+/* Busca sem diferenciar maiúsculas nem acentos: "joao" acha "João". */
+function normalizeSearchText(text) {
+  var s = String(text == null ? '' : text);
+  if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return s.trim().toUpperCase();
+}
 function generateCode() {
   var s = '';
   for (var i = 0; i < 6; i++) s += CODE_CHARS.charAt(randInt(0, CODE_CHARS.length - 1));
@@ -497,14 +529,17 @@ function b64urlDecode(s) {
 }
 /* A cartela viaja no fragmento do link: #cartela=v1.<payload> */
 function encodeCard(card) {
-  return 'v1.' + b64urlEncode(JSON.stringify({ c: card.code, g: card.grid }));
+  var data = { c: card.code, g: card.grid };
+  var name = sanitizeCardName(card.name);
+  if (name) data.n = name;
+  return 'v1.' + b64urlEncode(JSON.stringify(data));
 }
 function decodeCard(payload) {
   try {
     if (!payload || payload.indexOf('v1.') !== 0) return null;
     var data = JSON.parse(b64urlDecode(payload.slice(3)));
     if (!data || typeof data.c !== 'string' || !isValidCardGrid(data.g)) return null;
-    return { code: data.c.slice(0, 12), grid: data.g };
+    return { code: data.c.slice(0, 12), name: sanitizeCardName(data.n), grid: data.g };
   } catch (e) { return null; }
 }
 var WIN_LINES = [
@@ -551,7 +586,8 @@ function trackCard(card, drawn) {
   });
   var missingFull = 24 - hits;
   return {
-    code: card.code, hits: hits, totalNumbers: 24,
+    code: card.code, name: sanitizeCardName(card.name), label: cardLabel(card),
+    hits: hits, totalNumbers: 24,
     missingFull: missingFull, missingNumbers: missingNumbers,
     missingLine: completeLines.length ? 0 : missingLine,
     closestLineMissing: completeLines.length ? [] : closestLineMissing,
@@ -567,7 +603,7 @@ function trackCards(cards, drawn) {
       if (a.missingFull !== b.missingFull) return a.missingFull - b.missingFull;
       if (a.missingLine !== b.missingLine) return a.missingLine - b.missingLine;
       if (a.hits !== b.hits) return b.hits - a.hits;
-      return String(a.code).localeCompare(String(b.code));
+      return String(a.label).localeCompare(String(b.label));
     });
 }
 /* Eventos no momento exato em que a pedra sai. Comparar antes/depois evita
@@ -580,16 +616,32 @@ function trackingEvents(cards, drawnBefore, picked) {
     var before = trackCard(card, drawnBefore);
     var after = trackCard(card, drawnAfter);
     if (!before.full && after.full) {
-      events.push({ type: 'full', code: card.code, picked: picked, track: after });
+      events.push({ type: 'full', code: card.code, name: after.name, label: after.label, picked: picked, track: after });
     } else if (!before.hasLine && after.hasLine) {
-      events.push({ type: 'line', code: card.code, picked: picked, track: after });
+      events.push({ type: 'line', code: card.code, name: after.name, label: after.label, picked: picked, track: after });
     }
   });
   return events;
 }
-/* Gera até 100 cartelas sem repetir grade nem código. */
-function generateCards(qty) {
-  var total = Math.max(1, Math.min(100, Math.floor(Number(qty) || 1)));
+/* Gera até 100 cartelas sem repetir grade nem código. names (opcional):
+   array de nomes na ordem das cartelas; linha vazia = sem nome. Se houver
+   mais nomes do que a quantidade pedida, gera uma cartela para cada nome
+   (até 100). Nome repetido ganha número para o vencedor ser inequívoco. */
+function generateCards(qty, names) {
+  var nameList = Array.isArray(names) ? names.slice(0, 100).map(sanitizeCardName) : [];
+  while (nameList.length && !nameList[nameList.length - 1]) nameList.pop();
+  var total = Math.max(1, Math.min(100,
+    Math.max(Math.floor(Number(qty) || 1), nameList.length)));
+  var seenNames = {};
+  nameList = nameList.map(function (name) {
+    if (!name) return '';
+    var key = normalizeSearchText(name);
+    if (!seenNames[key]) { seenNames[key] = 1; return name; }
+    var n = ++seenNames[key];
+    var unique = (name + ' ' + n).slice(0, 40);
+    seenNames[normalizeSearchText(unique)] = 1;
+    return unique;
+  });
   var cards = [], usedCodes = {}, usedGrids = {}, guard = 0;
   while (cards.length < total && guard++ < total * 100) {
     var grid = generateCardGrid();
@@ -599,21 +651,23 @@ function generateCards(qty) {
     while (usedCodes[code]) code = generateCode();
     usedCodes[code] = true;
     usedGrids[key] = true;
-    cards.push({ code: code, grid: grid });
+    cards.push({ code: code, name: nameList[cards.length] || '', grid: grid });
   }
   return cards;
 }
+/* Busca pelo nome ou pelo código, sem acento nem maiúsculas. */
 function filterCardsByCode(cards, query) {
-  var q = String(query || '').trim().toUpperCase();
+  var q = normalizeSearchText(query);
   if (!q) return (cards || []).slice();
   return (cards || []).filter(function (card) {
-    return String(card.code).toUpperCase().indexOf(q) >= 0;
+    return normalizeSearchText(card.code).indexOf(q) >= 0 ||
+      normalizeSearchText(card.name).indexOf(q) >= 0;
   });
 }
-/* Lista para festa: código + link, uma cartela por linha. */
+/* Lista para festa: nome (ou código, se sem nome) + link, uma por linha. */
 function formatCardLinks(cards, base) {
   return (cards || []).map(function (card) {
-    return card.code + ' ' + base + '#cartela=' + encodeCard(card);
+    return cardLabel(card) + ' ' + base + '#cartela=' + encodeCard(card);
   }).join('\n');
 }
 if (typeof module !== 'undefined' && module.exports) {
@@ -621,6 +675,8 @@ if (typeof module !== 'undefined' && module.exports) {
     drawNext: drawNext, letterFor: letterFor, labelFor: labelFor,
     generateCardGrid: generateCardGrid, isValidCardGrid: isValidCardGrid,
     generateCode: generateCode, generateCards: generateCards,
+    sanitizeCardName: sanitizeCardName, parseCardNames: parseCardNames,
+    cardLabel: cardLabel, normalizeSearchText: normalizeSearchText,
     filterCardsByCode: filterCardsByCode, formatCardLinks: formatCardLinks,
     encodeCard: encodeCard, decodeCard: decodeCard,
     cardWins: cardWins, WIN_LINES: WIN_LINES, trackCard: trackCard,
@@ -680,7 +736,7 @@ function loadState() {
   var cards = store('cards');
   if (Array.isArray(cards)) state.cards = cards.filter(function (c) {
     return c && isValidCardGrid(c.grid) && Array.isArray(c.marks);
-  });
+  }).map(function (c) { c.name = sanitizeCardName(c.name); return c; });
   var history = store('history');
   if (Array.isArray(history)) state.history = history.slice(0, 30);
 }
@@ -1262,13 +1318,14 @@ function renderTrackingList(el, emptyEl, summaryEl, moreEl, query) {
   if (!el) return;
   var allTracked = trackCards(state.cards, state.total === 75 ? state.drawn : []);
   var tracked = query ? allTracked.filter(function (t) {
-    return String(t.code).toUpperCase().indexOf(query) >= 0;
+    return normalizeSearchText(t.code).indexOf(query) >= 0 ||
+      normalizeSearchText(t.name).indexOf(query) >= 0;
   }) : allTracked;
   renderTrackingSummary(summaryEl, allTracked);
   el.innerHTML = '';
   if (emptyEl) {
     emptyEl.style.display = tracked.length ? 'none' : '';
-    if (allTracked.length && query) emptyEl.textContent = 'Nenhuma cartela com esse código.';
+    if (allTracked.length && query) emptyEl.textContent = 'Nenhuma cartela com esse nome ou código.';
   }
   /* Com 100 cartelas, o topo do rastreio já mostra quem importa:
      cheia, falta 1 e linha primeiro, sem rolar a lista inteira. */
@@ -1279,15 +1336,17 @@ function renderTrackingList(el, emptyEl, summaryEl, moreEl, query) {
     item.className = 'track-item' + (t.full ? ' fullwin' :
       (t.missingFull === 1 ? ' near' : (t.hasLine ? ' linewin' : '')));
     item.setAttribute('data-code', t.code);
+    if (t.name) item.setAttribute('data-name', t.name);
     var code = document.createElement('div'); code.className = 'tcode';
-    code.textContent = 'Cartela ' + t.code;
+    code.textContent = t.name || ('Cartela ' + t.code);
     var status = document.createElement('div'); status.className = 'tstatus';
     status.textContent = trackingStatusText(t);
     var meta = document.createElement('div'); meta.className = 'tmeta';
+    var codePrefix = t.name ? 'Código ' + t.code + ' · ' : '';
     if (state.total !== 75) {
       meta.textContent = 'Cartelas são de bingo 75; volte ao modo 75 para rastrear.';
     } else if (t.full) {
-      meta.textContent = t.hits + '/' + t.totalNumbers + ' números saíram · cartela completa, não deixe passar!';
+      meta.textContent = codePrefix + t.hits + '/' + t.totalNumbers + ' números saíram · cartela completa, não deixe passar!';
     } else {
       var lineText = t.hasLine ? 'linha já feita' :
         ((t.missingLine === 1 ? 'falta 1' : 'faltam ' + t.missingLine) + ' para linha' +
@@ -1295,7 +1354,7 @@ function renderTrackingList(el, emptyEl, summaryEl, moreEl, query) {
             ? ' (' + t.closestLineMissing.map(function (m) { return labelFor(m[0], 75); }).join(' ou ') + ')' : ''));
       var fullText = (t.missingFull === 1 ? 'falta 1' : 'faltam ' + t.missingFull) + ' para cartela cheia' +
         (t.missingFull === 1 ? ' (' + labelFor(t.missingNumbers[0], 75) + ')' : '');
-      meta.textContent = t.hits + '/' + t.totalNumbers + ' números saíram · ' + lineText + ' · ' + fullText + '.';
+      meta.textContent = codePrefix + t.hits + '/' + t.totalNumbers + ' números saíram · ' + lineText + ' · ' + fullText + '.';
     }
     var progress = document.createElement('div'); progress.className = 'track-progress';
     var bar = document.createElement('i');
@@ -1317,7 +1376,7 @@ function renderTrackingList(el, emptyEl, summaryEl, moreEl, query) {
 }
 function renderTracking() {
   if (state.guest) return; /* rastreio só no aparelho de quem chama */
-  var query = String(state.cardSearch || '').trim().toUpperCase();
+  var query = normalizeSearchText(state.cardSearch);
   renderTrackingList($('tracking-list'), $('tracking-empty'),
     $('tracking-summary'), $('tracking-more'), '');
   renderTrackingList($('tracking-list-2'), $('tracking-empty-2'),
@@ -1345,16 +1404,17 @@ function presentTrackingAlert() {
   $('alert-text').textContent = 'Na pedra ' + labelFor(item.picked, 75) + ', ' +
     (main.length === 1 ? 'esta cartela completou' : 'estas cartelas completaram') +
     (full.length ? ' todos os números:' : ' uma linha:');
-  var codes = main.map(function (e) { return 'Cartela ' + e.code; });
+  function winnerLabel(e) { return e.name || ('Cartela ' + e.code); }
+  var codes = main.map(winnerLabel);
   if (full.length && line.length) {
-    codes.push('Linha também: ' + line.map(function (e) { return e.code; }).join(', '));
+    codes.push('Linha também: ' + line.map(winnerLabel).join(', '));
   }
   $('alert-codes').textContent = codes.join(' · ');
   $('alert-modal').classList.add('show');
   vibrate(full.length ? [80, 70, 80, 70, 160] : [60, 60, 110]);
   speak(full.length
-    ? 'Bingo! Cartela cheia! Cartela ' + full.map(function (e) { return e.code; }).join(', ')
-    : 'Linha completa! Cartela ' + line.map(function (e) { return e.code; }).join(', '), true);
+    ? 'Bingo! Cartela cheia! ' + full.map(winnerLabel).join(', ')
+    : 'Linha completa! ' + line.map(winnerLabel).join(', '), true);
   celebrate();
   setTimeout(function () { try { $('alert-ok').focus(); } catch (e) {} }, 60);
 }
@@ -1369,7 +1429,7 @@ var LETTER_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#4ade80', '#fb923c'];
 function newCard() {
   var marks = [];
   for (var i = 0; i < 25; i++) marks.push(i === 12);
-  return { code: generateCode(), grid: generateCardGrid(), marks: marks, celebrated: [] };
+  return { code: generateCode(), name: '', grid: generateCardGrid(), marks: marks, celebrated: [] };
 }
 function syncCardsQty() {
   var input = $('cards-qty'), range = $('cards-qty-range');
@@ -1386,15 +1446,32 @@ function setCardsQty(qty, fromRange) {
   if (!fromRange) saveState();
 }
 function stepCards(delta) { setCardsQty(state.cardsQty + delta); }
+function updateNamesHint() {
+  var box = $('card-names'), hint = $('names-hint');
+  if (!box || !hint) return;
+  var names = parseCardNames(box.value);
+  var named = names.filter(Boolean).length;
+  if (!names.length) {
+    hint.textContent = 'Quem tiver nome é identificado pelo nome na lista, no link, na busca e no aviso de vencedor. Linha em branco ou cartela sem nome mantém o código. Nomes repetidos ganham um número (Maria, Maria 2…).';
+  } else if (names.length > state.cardsQty) {
+    hint.textContent = named + (named === 1 ? ' nome informado' : ' nomes informados') +
+      ': serão geradas ' + Math.min(100, names.length) + ' cartelas, uma para cada linha.';
+  } else {
+    hint.textContent = named + (named === 1 ? ' cartela com nome' : ' cartelas com nome') +
+      ' de ' + state.cardsQty + '; as demais ficam identificadas pelo código.';
+  }
+}
 function generateCardsUI() {
   var btn = $('generate-cards');
+  var names = parseCardNames($('card-names') ? $('card-names').value : '');
+  if (names.length > state.cardsQty) setCardsQty(names.length);
   if (btn) { btn.disabled = true; btn.textContent = 'Gerando cartelas…'; }
   /* Deixa o botão pintar antes de gerar; 100 cartelas levam poucos ms. */
   requestAnimationFrame(function () {
-    state.cards = generateCards(state.cardsQty).map(function (card) {
+    state.cards = generateCards(state.cardsQty, names).map(function (card) {
       var marks = [];
       for (var i = 0; i < 25; i++) marks.push(i === 12);
-      var full = { code: card.code, grid: card.grid, marks: marks, celebrated: [] };
+      var full = { code: card.code, name: card.name, grid: card.grid, marks: marks, celebrated: [] };
       if (state.autoMark) markDrawnOnCard(full);
       return full;
     });
@@ -1406,11 +1483,13 @@ function generateCardsUI() {
     renderCards();
     saveState();
     if (btn) { btn.disabled = false; btn.textContent = 'Gerar cartelas'; }
-    toast(state.cards.length + (state.cards.length === 1 ? ' cartela gerada 🎱' : ' cartelas geradas 🎱'));
+    var namedCount = state.cards.filter(function (c) { return c.name; }).length;
+    toast(state.cards.length + (state.cards.length === 1 ? ' cartela gerada' : ' cartelas geradas') +
+      (namedCount ? ' · ' + namedCount + ' com nome' : '') + ' 🎱');
   });
 }
 function setCardSearch(query) {
-  state.cardSearch = String(query || '').trim().toUpperCase();
+  state.cardSearch = String(query || '').trim();
   state.cardsVisible = 20;
   renderCards();
 }
@@ -1448,7 +1527,8 @@ function copyAllCardLinks() {
 function shareAllCards() {
   if (!state.cards.length) return;
   var text = allCardLinksText();
-  if (navigator.share) {
+  if (window.AndroidShare && AndroidShare.share) { AndroidShare.share(text); }
+  else if (navigator.share) {
     navigator.share({ title: 'Cartelas do Bingo Fortal', text: text })
       .catch(function () {});
   } else {
@@ -1487,12 +1567,14 @@ function checkCardWin(card) {
     wins.lines.forEach(function (l) {
       if (card.celebrated.indexOf(l) < 0) card.celebrated.push(l);
     });
-    toast('BINGO! Cartela ' + card.code + ' cheia! 🎉');
+    toast(card.name ? 'BINGO! ' + card.name + ' fez cartela cheia! 🎉'
+      : 'BINGO! Cartela ' + card.code + ' cheia! 🎉');
     speak('Bingo! Cartela cheia!');
     celebrate();
   } else if (fresh.length) {
     fresh.forEach(function (l) { card.celebrated.push(l); });
-    toast('Linha completa na cartela ' + card.code + '! ⭐');
+    toast(card.name ? 'Linha completa de ' + card.name + '! ⭐'
+      : 'Linha completa na cartela ' + card.code + '! ⭐');
     speak('Linha completa!');
     celebrate();
   }
@@ -1613,7 +1695,7 @@ function renderCards() {
   if (state.cards.length && !filtered.length) {
     var none = document.createElement('p');
     none.className = 'hint'; none.style.textAlign = 'center';
-    none.textContent = 'Nenhuma cartela com esse código. Confira as letras e tente de novo.';
+    none.textContent = 'Nenhuma cartela com esse nome ou código. Confira e tente de novo.';
     list.appendChild(none);
   }
   /* Renderiza em lotes de 20 para a tela seguir leve com 100 cartelas.
@@ -1621,7 +1703,8 @@ function renderCards() {
   if (!state.guest) {
     var frag = document.createDocumentFragment();
     visible.forEach(function (card) {
-      frag.appendChild(cardElement(card, 'Cartela ' + (state.cards.indexOf(card) + 1)));
+      frag.appendChild(cardElement(card,
+        card.name || ('Cartela ' + (state.cards.indexOf(card) + 1))));
     });
     list.appendChild(frag);
   }
@@ -1633,7 +1716,10 @@ function renderCards() {
   if (state.shared) {
     var sharedList = $('shared-list');
     sharedList.innerHTML = '';
-    sharedList.appendChild(cardElement(state.shared, 'Minha cartela'));
+    sharedList.appendChild(cardElement(state.shared, state.shared.name || 'Minha cartela'));
+    var sharedTitle = $('shared-title');
+    if (sharedTitle) sharedTitle.textContent = state.shared.name
+      ? 'Sua cartela chegou, ' + state.shared.name + '!' : 'Sua cartela chegou!';
   }
 }
 /* Base canônica da página das cartelas: mesmo gerando o link no app ou no
@@ -1653,13 +1739,15 @@ function cardText(card) {
     }
     rows.push(cells.join('  '));
   }
-  return '🎱 Sua cartela do Bingo Fortal (código ' + card.code + ')\n' +
+  return '🎱 Sua cartela do Bingo Fortal' +
+    (card.name ? ', ' + card.name : '') + ' (código ' + card.code + ')\n' +
     'B    I    N    G    O\n' + rows.join('\n') +
     '\nAbra o link abaixo no seu celular: sua cartela abre na tela e você marca tocando em cada número anunciado (toque de novo para desfazer).\n' + cardLink(card);
 }
 function shareCard(card) {
   var text = cardText(card);
-  if (navigator.share) {
+  if (window.AndroidShare && AndroidShare.share) { AndroidShare.share(text); }
+  else if (navigator.share) {
     navigator.share({ title: 'Cartela do Bingo Fortal', text: text }).catch(function () {});
   } else {
     copyText(text, 'Cartela copiada! Cole onde quiser enviar 📋');
@@ -1734,7 +1822,7 @@ function applyDemo() {
     state.autoMark = true;
     state.cardsQty = 100;
     state.cards = generateCards(100).map(function (card) {
-      var full = { code: card.code, grid: card.grid,
+      var full = { code: card.code, name: card.name, grid: card.grid,
         marks: card.grid.map(function (_, i) { return i === 12; }), celebrated: [] };
       markDrawnOnCard(full);
       return full;
