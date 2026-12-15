@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bingo Fortal</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#0d0620}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:#fff;min-height:100vh;
+    background:
+      radial-gradient(600px 400px at 110% -5%,rgba(255,122,24,.42),transparent 60%),
+      radial-gradient(700px 500px at -20% 15%,rgba(217,70,239,.36),transparent 60%),
+      radial-gradient(800px 600px at 50% 115%,rgba(124,58,237,.5),transparent 65%),
+      linear-gradient(160deg,#1b0b38 0%,#14092b 55%,#0d0620 100%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:18px 16px 118px}
+  .screen{display:none;animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.035)}100%{transform:scale(1);opacity:1}}
+  .logo{font-size:36px;font-weight:900;letter-spacing:-1px;margin:8px 0 2px;line-height:1.05;display:flex;align-items:center;gap:10px}
+  .logo svg{width:42px;height:42px;flex:0 0 42px}
+  .logo .grad{background:linear-gradient(92deg,#c084fc,#f472b6 55%,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{color:#d8ccff;font-size:15.5px;margin:0 0 14px}
+  .card{
+    background:linear-gradient(155deg,rgba(255,255,255,.105),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:16px;margin-bottom:14px;
+    box-shadow:0 8px 22px rgba(0,0,0,.24);
+  }
+  label.lbl{display:block;font-size:15px;font-weight:700;color:#e6dcff;margin:0 0 8px}
+  .hint{color:#bcaee6;font-size:14px;line-height:1.55;margin:8px 2px 0}
+  .bigbtn{
+    width:100%;min-height:62px;border:none;border-radius:19px;cursor:pointer;font:inherit;
+    background:linear-gradient(92deg,#7c3aed,#db2777 55%,#f97316);color:#fff;
+    font-size:20.5px;font-weight:900;box-shadow:0 12px 28px rgba(219,39,119,.36);margin:4px 0 11px;
+    transition:transform .12s ease;
+  }
+  .bigbtn:active{transform:scale(.98)}
+  .bigbtn:disabled{opacity:.45;box-shadow:none}
+  .ghostbtn{
+    width:100%;min-height:54px;border-radius:17px;cursor:pointer;font:inherit;margin-bottom:10px;
+    border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:16.5px;font-weight:700;
+  }
+  .ghostbtn:active{transform:scale(.98)}
+  .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rowbtns .ghostbtn{margin-bottom:0}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:0;background:rgba(10,4,28,.55);border:1px solid rgba(255,255,255,.2);
+    border-radius:16px;padding:5px;margin-bottom:14px}
+  .seg.three{grid-template-columns:1fr 1fr 1fr}
+  .seg button{min-height:50px;border:none;border-radius:12px;background:transparent;color:#cfc2f5;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;padding:6px 4px;line-height:1.25}
+  .seg button.on{background:linear-gradient(92deg,#7c3aed,#db2777);color:#fff}
+  .check{display:flex;align-items:center;gap:12px;font-size:16.5px;font-weight:600;padding:9px 2px;cursor:pointer}
+  .check input{width:26px;height:26px;flex:0 0 26px;accent-color:#db2777}
+  .stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 2px}
+  .stepper button{
+    width:58px;height:58px;border-radius:18px;border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.09);color:#fff;font-size:30px;font-weight:900;cursor:pointer;font:inherit;
+  }
+  .stepper button:active{transform:scale(.94)}
+  .stepper .n{font-size:52px;font-weight:900;min-width:76px;text-align:center;line-height:1}
+  .qty-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 8px}
+  .qty-shortcuts button{min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.07);color:#e6dcff;font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+  .qty-shortcuts button.on{background:linear-gradient(92deg,#7c3aed,#db2777);color:#fff;border-color:transparent}
+  .qty-range{width:100%;accent-color:#db2777;height:34px;margin:2px 0 0}
+  .qty-input{width:92px;min-height:54px;border-radius:15px;border:1px solid rgba(255,255,255,.28);
+    background:rgba(10,4,28,.55);color:#fff;font:inherit;font-size:28px;font-weight:900;text-align:center}
+  .searchbox{width:100%;min-height:54px;border-radius:16px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(10,4,28,.55);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:0 16px;text-transform:uppercase}
+  .searchbox::placeholder{color:#a99bd6;text-transform:none}
+  .batch-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .batch-actions .ghostbtn{margin-bottom:0}
+  .track-summary{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+  .track-summary span{border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.09);
+    color:#e6dcff;font-size:13.5px;font-weight:900}
+  .track-summary .hot{background:#facc15;color:#713f12}
+  .track-summary .win{background:#22c55e;color:#052e16}
+  .showmore{margin-top:12px}
+
+  /* Globo e pedra herói */
+  .bingo-stage{position:relative;width:min(340px,92vw);margin:2px auto 4px}
+  .bingo-globe{display:block;width:100%;height:auto;touch-action:none;cursor:grab;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:28px}
+  .bingo-globe:active{cursor:grabbing}
+  .bingo-ball{
+    position:absolute;right:-4px;bottom:18px;width:104px;height:104px;margin:0;z-index:2;
+    border:4px solid rgba(255,255,255,.55);border-radius:50%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#fff,#fbcfe8 38%,#db2777 78%);
+    color:#831843;box-shadow:0 14px 30px rgba(219,39,119,.45);
+  }
+  .bingo-ball .letter{font-size:17px;font-weight:900;letter-spacing:2px}
+  .bingo-ball .num{font-size:46px;font-weight:900;line-height:1}
+  .bingo-ball.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  .lastballs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px;min-height:44px}
+  .miniball{
+    width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:15px;color:#2e1065;background:radial-gradient(circle at 32% 28%,#fff,#e9d5ff 55%,#a78bfa);
+    border:2px solid rgba(255,255,255,.5);
+  }
+  .miniball.first{width:52px;height:52px;font-size:17px;background:radial-gradient(circle at 32% 28%,#fff,#fbcfe8 45%,#db2777);color:#831843}
+  .bingo-grid{display:grid;gap:4px}
+  .bingo-grid.c15{grid-template-columns:repeat(15,1fr)}
+  .bingo-grid.c10{grid-template-columns:repeat(10,1fr)}
+  .bingo-grid span{
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;
+    background:rgba(255,255,255,.07);color:#9d8fd0;font-size:12.5px;font-weight:700;
+  }
+  .bingo-grid span.on{background:linear-gradient(140deg,#db2777,#f97316);color:#fff}
+  .bingo-grid span.last{outline:2px solid #fde68a;outline-offset:-2px}
+
+  /* Cartelas de papel */
+  .cartela{position:relative;border-radius:7px;padding:18px 15px 15px;margin:0 4px 20px;color:#3b2b1d;
+    background:
+      radial-gradient(circle at 18% 12%,rgba(180,130,70,.10),transparent 28%),
+      repeating-linear-gradient(0deg,rgba(120,85,45,.025) 0 1px,transparent 1px 5px),
+      linear-gradient(155deg,#fffaf0,#f7ead2 58%,#efe0c3);
+    border:1px solid #d8c49c;
+    box-shadow:0 14px 28px rgba(0,0,0,.38),inset 0 0 28px rgba(146,104,52,.14);
+    transform:rotate(var(--tilt,-.35deg));
+  }
+  .cartela:before,.cartela:after{content:"";position:absolute;left:10px;right:10px;height:9px;
+    background:radial-gradient(circle at 6px 4px,transparent 4px,#f7ead2 4.5px);background-size:18px 9px;opacity:.95}
+  .cartela:before{top:-5px}.cartela:after{bottom:-5px;transform:rotate(180deg)}
+  .cartela .chead{display:flex;align-items:center;gap:8px;margin-bottom:10px;border-bottom:2px dashed rgba(120,85,45,.35);padding-bottom:9px}
+  .cartela .ctitle{font-weight:900;font-size:18px;flex:1;letter-spacing:.2px}
+  .cartela .ccode{font-size:13px;font-weight:900;color:#7c2d12;background:rgba(249,115,22,.14);
+    border:1.5px dashed rgba(194,65,12,.55);border-radius:6px;padding:4px 9px;transform:rotate(1.5deg)}
+  .letters{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:0;border:2px solid #8a6a42;border-bottom:none;border-radius:5px 5px 0 0;overflow:hidden}
+  .letters span{text-align:center;font-weight:900;font-size:23px;line-height:1.45;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .letters span:nth-child(1){background:#0284c7}.letters span:nth-child(2){background:#db2777}
+  .letters span:nth-child(3){background:#7c3aed}.letters span:nth-child(4){background:#16a34a}
+  .letters span:nth-child(5){background:#ea580c}
+  .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:2px solid #8a6a42;border-radius:0 0 5px 5px;overflow:hidden;background:rgba(255,255,255,.28)}
+  .cgrid button{position:relative;aspect-ratio:1;border:none;border-right:1px solid rgba(138,106,66,.48);border-bottom:1px solid rgba(138,106,66,.48);
+    cursor:pointer;font:inherit;background:transparent;color:#3b2b1d;font-size:23px;font-weight:900;padding:0;
+    display:flex;align-items:center;justify-content:center;transition:transform .1s ease}
+  .cgrid button:nth-child(5n){border-right:none}.cgrid button:nth-child(n+21){border-bottom:none}
+  .cgrid button:active{transform:scale(.93)}
+  .cgrid button .stamp{position:absolute;inset:9%;border:4px solid rgba(190,24,93,.78);border-radius:50%;
+    background:radial-gradient(circle,rgba(219,39,119,.10),rgba(219,39,119,.30) 68%,rgba(190,24,93,.08));
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);transform:rotate(var(--stamp-rot,-7deg)) scale(1.04);pointer-events:none;
+    animation:stampin .22s ease-out}
+  .cgrid button .stamp:after{content:"";position:absolute;inset:5px;border:1.5px dashed rgba(190,24,93,.45);border-radius:50%}
+  @keyframes stampin{from{transform:rotate(var(--stamp-rot,-7deg)) scale(1.65);opacity:0}to{transform:rotate(var(--stamp-rot,-7deg)) scale(1.04);opacity:1}}
+  .cgrid button.marked{color:#831843}
+  .cgrid button.free{background:rgba(124,58,237,.10);cursor:default}
+  .cgrid button.free svg{width:31px;height:31px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+  .cgrid button.winline{background:rgba(250,204,21,.34);box-shadow:inset 0 0 0 3px rgba(217,119,6,.75)}
+  .cartela .cfoot{display:flex;gap:8px;margin-top:12px}
+  .tagbtn{flex:1;min-height:46px;padding:6px 10px;border-radius:12px;border:1px solid rgba(120,85,45,.45);
+    background:rgba(255,255,255,.48);color:#5b3a1e;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer}
+  .tagbtn:active{transform:scale(.97)}
+  .winbanner{display:none;text-align:center;font-weight:900;font-size:19px;color:#9a3412;margin-top:11px;
+    border:2px dashed rgba(194,65,12,.6);border-radius:8px;padding:7px;transform:rotate(-1deg);background:rgba(254,243,199,.72)}
+  .winbanner.show{display:block;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  .track-note{color:#d8ccff;font-size:14px;line-height:1.5;margin:0 0 12px}
+  .track-list{display:grid;gap:9px}
+  .track-item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:11px 12px;border-radius:15px;
+    background:rgba(10,4,28,.48);border:1px solid rgba(255,255,255,.16)}
+  .track-item .tcode{font-weight:900;font-size:16px}
+  .track-item .tmeta{grid-column:1/-1;color:#cfc2f5;font-size:14px;line-height:1.45}
+  .track-item .tstatus{font-weight:900;font-size:13.5px;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.10);color:#e6dcff;white-space:nowrap}
+  .track-item.near{border-color:#facc15;box-shadow:0 0 0 1px rgba(250,204,21,.55),0 8px 20px rgba(250,204,21,.16)}
+  .track-item.near .tstatus{background:#facc15;color:#713f12}
+  .track-item.linewin{border-color:#4ade80;background:rgba(22,101,52,.34)}
+  .track-item.linewin .tstatus{background:#22c55e;color:#052e16}
+  .track-item.fullwin{border-color:#fde68a;background:linear-gradient(120deg,rgba(219,39,119,.45),rgba(249,115,22,.42));box-shadow:0 10px 26px rgba(249,115,22,.28)}
+  .track-item.fullwin .tstatus{background:#fde68a;color:#713f12}
+  .track-progress{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}
+  .track-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#db2777,#f97316)}
+  .alert-modal{z-index:90}
+  .alert-modal .box{border:2px solid #fde68a;background:linear-gradient(160deg,#4a145f,#7c123f 58%,#431407)}
+  .alert-modal .alert-icon{font-size:58px;line-height:1;margin-bottom:6px}
+  .alert-modal .alert-codes{font-size:21px;font-weight:900;color:#fde68a;line-height:1.5;margin:10px 0 16px;word-break:break-word}
+
+  .hist-item{padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .hist-item:last-child{border-bottom:none}
+  .hist-item .m{font-weight:800;font-size:16.5px}
+  .hist-item .r{color:#e9e2ff;font-size:15px;margin:3px 0;line-height:1.55;word-break:break-word}
+  .hist-item .w{color:#a99bd6;font-size:13px}
+  .disclaimer{color:#a99bd6;font-size:13px;line-height:1.5;text-align:center;margin:18px 8px 0}
+  .version{text-align:center;color:#8f7fc4;font-size:12.5px;margin-top:8px}
+
+  /* Navegação inferior */
+  .tabbar{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;
+    width:min(488px,calc(100% - 24px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:6px;
+    border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(20,9,43,.92);backdrop-filter:blur(8px);
+    box-shadow:0 14px 34px rgba(0,0,0,.45);
+  }
+  .tabbar button{
+    min-height:56px;border:none;border-radius:15px;background:transparent;color:#cfc2f5;cursor:pointer;font:inherit;
+    font-size:14px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  }
+  .tabbar button svg{width:24px;height:24px}
+  .tabbar button.on{background:linear-gradient(92deg,#7c3aed,#db2777);color:#fff}
+  /* Modo convidado (cartela recebida por link): só a própria cartela.
+     O rastreio é exclusivo de quem chama as pedras. */
+  body.guest .tabbar{display:none}
+  body.guest .wrap{padding-bottom:36px}
+
+  /* Confirmação e toast */
+  .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+    background:rgba(8,3,24,.72);padding:22px}
+  .modal.show{display:flex}
+  .modal .box{width:min(400px,100%);border-radius:24px;padding:22px;background:linear-gradient(160deg,#2a1454,#1b0b38);
+    border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.5);text-align:center}
+  .modal h2{margin:0 0 8px;font-size:22px;font-weight:900}
+  .modal p{color:#d8ccff;font-size:15.5px;line-height:1.55;margin:0 0 18px}
+  .toast{
+    position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:60;opacity:0;pointer-events:none;
+    background:#fff;color:#2e1065;font-weight:800;font-size:16px;border-radius:14px;padding:13px 20px;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);transition:.25s;max-width:calc(100% - 40px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;display:none}
+  @media (prefers-reduced-motion: reduce){
+    .screen,.bingo-ball.pop,.winbanner.show,.cgrid button .stamp{animation:none!important}
+    .bigbtn,.ghostbtn,.cgrid button,.toast{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Ícones SVG originais, mesma linguagem visual da Fortal Apps -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-globe" viewBox="0 0 48 48">
+      <circle cx="24" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="3.4"/>
+      <ellipse cx="24" cy="20" rx="6.5" ry="14" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".65"/>
+      <path d="M10.5 20h27" stroke="currentColor" stroke-width="2.4" opacity=".65"/>
+      <circle cx="19" cy="26" r="3.4" fill="currentColor"/>
+      <circle cx="28.5" cy="27.5" r="2.8" fill="currentColor" opacity=".75"/>
+      <path d="M17 37h14l2.5 5h-19z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-card" viewBox="0 0 48 48">
+      <rect x="7" y="6" width="34" height="36" rx="5" fill="none" stroke="currentColor" stroke-width="3.4"/>
+      <path d="M7 16h34M18.3 16v26M29.7 16v26M7 25h34M7 33.5h34" stroke="currentColor" stroke-width="2.2" opacity=".65"/>
+      <circle cx="24" cy="29.2" r="3.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 48 48">
+      <path d="M10 24a14 14 0 1 1 4.1 9.9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M9 38v-9h9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M24 16v8l6 4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 48 48">
+      <path d="M24 5l5.7 12.4L43 19.3l-9.8 9.2 2.6 13.5L24 35.4 12.2 42l2.6-13.5L5 19.3l13.3-1.9z" fill="#fde68a"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 48 48">
+      <path d="M24 30V7M15.5 15L24 6.5 32.5 15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 24v14a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="logo"><svg style="color:#fdba74"><use href="#i-globe"/></svg><span>Bingo <span class="grad">Fortal</span></span></div>
+  <p class="tagline">Globo de sorteio, chamada de pedras e cartelas para jogar com a turma.</p>
+
+  <!-- CHAMADOR -->
+  <section class="screen active" id="scr-caller">
+    <div class="seg" role="tablist" aria-label="Tipo de bingo">
+      <button id="mode-75" class="on" onclick="setMode(75)">Bingo 75<br>B I N G O</button>
+      <button id="mode-90" onclick="setMode(90)">Bingo 90<br>1 a 90</button>
+    </div>
+
+    <div class="bingo-stage">
+      <canvas class="bingo-globe" id="bingo-globe" width="340" height="356" role="img"
+        aria-label="Globo de sorteio do bingo com bolinhas coloridas. Arraste com o dedo para mexer o globo."></canvas>
+      <div class="bingo-ball" id="bingo-hero"><span class="letter" id="bingo-letter">•</span><span class="num" id="bingo-num">?</span></div>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:0">Arraste o globo com o dedo para misturar as pedras.</p>
+
+    <div class="lastballs" id="last-balls" aria-live="polite"></div>
+    <p class="hint" style="text-align:center" id="bingo-count">Nenhuma pedra sorteada ainda.</p>
+
+    <button class="bigbtn" id="bingo-draw" onclick="drawUI()">Sortear pedra</button>
+    <div class="rowbtns">
+      <button class="ghostbtn" id="auto-btn" onclick="toggleAuto()">Automático</button>
+      <button class="ghostbtn" onclick="askReset()">Reiniciar</button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <label class="lbl">Intervalo do automático</label>
+      <div class="seg three" style="margin-bottom:6px">
+        <button id="int-3" onclick="setIntervalSec(3)">3 seg</button>
+        <button id="int-5" class="on" onclick="setIntervalSec(5)">5 seg</button>
+        <button id="int-8" onclick="setIntervalSec(8)">8 seg</button>
+      </div>
+      <label class="check"><input type="checkbox" id="voice-on" onchange="setVoice(this.checked)"> Chamada por voz em português</label>
+      <label class="check"><input type="checkbox" id="automark-on" onchange="setAutoMark(this.checked)"> Marcar cartelas automaticamente</label>
+    </div>
+
+    <div class="card" id="tracking-card">
+      <label class="lbl">🔎 Rastreio das cartelas</label>
+      <p class="track-note">Acompanhamento automático pelas pedras sorteadas, sem depender de ninguém marcar. Se uma cartela fizer linha ou cartela cheia, o aviso aparece na hora.</p>
+      <div class="track-summary" id="tracking-summary"></div>
+      <div class="track-list" id="tracking-list"></div>
+      <button class="ghostbtn showmore" id="tracking-more" onclick="toggleTrackingAll()" style="display:none">Mostrar todas</button>
+      <p class="hint" id="tracking-empty">Gere cartelas na aba Cartelas para acompanhar aqui quem está perto de ganhar.</p>
+    </div>
+
+    <div class="card">
+      <label class="lbl">Grade de conferência</label>
+      <div class="bingo-grid c15" id="bingo-grid"></div>
+    </div>
+  </section>
+
+  <!-- CARTELAS -->
+  <section class="screen" id="scr-cards">
+    <div class="card">
+      <label class="lbl" style="text-align:center">Quantas cartelas gerar?</label>
+      <div class="qty-shortcuts" aria-label="Atalhos de quantidade">
+        <button id="qty-10" onclick="setCardsQty(10)">10</button>
+        <button id="qty-25" onclick="setCardsQty(25)">25</button>
+        <button id="qty-50" onclick="setCardsQty(50)">50</button>
+        <button id="qty-100" onclick="setCardsQty(100)">100</button>
+      </div>
+      <div class="stepper">
+        <button onclick="stepCards(-1)" aria-label="Menos cartelas">−</button>
+        <input class="qty-input" id="cards-qty" type="number" min="1" max="100" step="1" value="4"
+          inputmode="numeric" aria-label="Quantidade de cartelas" onchange="setCardsQty(this.value)">
+        <button onclick="stepCards(1)" aria-label="Mais cartelas">+</button>
+      </div>
+      <input class="qty-range" id="cards-qty-range" type="range" min="1" max="100" step="1" value="4"
+        aria-label="Ajustar quantidade de cartelas" oninput="setCardsQty(this.value, true)">
+      <p class="hint" style="text-align:center">De 1 a 100 cartelas de papel de bingo 75, sem repetir cartela nem código. Ideal para festa da igreja: gere, copie os links e envie um para cada jogador.</p>
+      <button class="bigbtn" id="generate-cards" onclick="generateCardsUI()">Gerar cartelas</button>
+      <label class="check"><input type="checkbox" id="automark-on-2" onchange="setAutoMark(this.checked)"> Marcar automaticamente conforme as pedras saem</label>
+      <div id="batch-card" style="display:none">
+        <label class="lbl" for="card-search">Buscar cartela pelo código</label>
+        <input class="searchbox" id="card-search" type="search" maxlength="12" autocomplete="off"
+          placeholder="Ex.: ABC234" oninput="setCardSearch(this.value)">
+        <p class="hint" id="cards-count"></p>
+        <div class="batch-actions">
+          <button class="ghostbtn" onclick="copyAllCardLinks()">Copiar todos os links</button>
+          <button class="ghostbtn" onclick="shareAllCards()">Compartilhar em lote</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="tracking-card-2">
+      <label class="lbl">🔎 Rastreio das cartelas</label>
+      <p class="track-note">Ordenado por quem está mais perto da cartela cheia. O rastreio usa as pedras sorteadas e funciona mesmo com a marcação automática desligada.</p>
+      <div class="track-summary" id="tracking-summary-2"></div>
+      <div class="track-list" id="tracking-list-2"></div>
+      <button class="ghostbtn showmore" id="tracking-more-2" onclick="toggleTrackingAll()" style="display:none">Mostrar todas</button>
+      <p class="hint" id="tracking-empty-2">Nenhuma cartela para rastrear ainda.</p>
+    </div>
+    <div id="cards-list"></div>
+    <button class="ghostbtn" id="cards-more" onclick="showMoreCards()" style="display:none">Mostrar mais cartelas</button>
+    <p class="hint" id="cards-empty" style="text-align:center">Nenhuma cartela ainda. Gere as cartelas e compartilhe cada uma com um jogador pelo link.</p>
+  </section>
+
+  <!-- CARTELA COMPARTILHADA -->
+  <section class="screen" id="scr-shared">
+    <div class="card" style="text-align:center">
+      <h2 style="margin:4px 0 6px;font-size:24px;font-weight:900">Sua cartela chegou!</h2>
+      <p class="hint" style="margin:0">Esta é a sua cartela: <strong>toque em cada número para carimbar</strong> quando ele for anunciado. Toque de novo para desfazer. Suas marcações ficam salvas neste celular, e o app avisa aqui se você fizer linha ou cartela cheia. Boa sorte!</p>
+    </div>
+    <div id="shared-list"></div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="screen" id="scr-history">
+    <div class="card">
+      <label class="lbl">Partidas anteriores</label>
+      <div id="history-list"></div>
+      <p class="hint" id="history-empty">Nenhuma partida registrada ainda. Ao reiniciar ou completar um bingo, a partida fica guardada aqui.</p>
+    </div>
+    <button class="ghostbtn" id="history-clear" onclick="clearHistory()" style="display:none">Apagar histórico</button>
+  </section>
+
+  <p class="disclaimer">Ferramenta recreativa de bingo para brincar com amigos e família. Sem prêmios, sem apostas e sem dinheiro no app.</p>
+  <p class="version">Bingo Fortal v0.3.0 · Fortal Apps</p>
+</div>
+
+<nav class="tabbar" aria-label="Navegação">
+  <button id="tab-caller" class="on" onclick="go('caller')"><svg><use href="#i-globe"/></svg>Chamador</button>
+  <button id="tab-cards" onclick="go('cards')"><svg><use href="#i-card"/></svg>Cartelas</button>
+  <button id="tab-history" onclick="go('history')"><svg><use href="#i-history"/></svg>Histórico</button>
+</nav>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="box">
+    <h2 id="modal-title">Reiniciar o bingo?</h2>
+    <p id="modal-text">As pedras sorteadas voltam para o globo e a partida atual vai para o histórico.</p>
+    <button class="bigbtn" id="modal-yes">Sim, reiniciar</button>
+    <button class="ghostbtn" onclick="closeModal()" style="margin-bottom:0">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal alert-modal" id="alert-modal" role="alertdialog" aria-modal="true" aria-labelledby="alert-title">
+  <div class="box">
+    <div class="alert-icon" id="alert-icon">🎉</div>
+    <h2 id="alert-title">BINGO!</h2>
+    <p id="alert-text">Uma cartela completou.</p>
+    <div class="alert-codes" id="alert-codes"></div>
+    <button class="bigbtn" id="alert-ok" onclick="closeTrackingAlert()">Entendi, continuar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+/*LOGIC-START*/
+/* Lógica pura do Bingo Fortal (testável em Node, sem DOM). */
+function randInt(min, max) {
+  var range = max - min + 1;
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    var limit = Math.floor(4294967296 / range) * range;
+    var buf = new Uint32Array(1), x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+    return min + (x % range);
+  }
+  return min + Math.floor(Math.random() * range);
+}
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = randInt(0, i), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function remainingNumbers(drawn, total) {
+  var seen = {}, out = [], i;
+  for (i = 0; i < drawn.length; i++) seen[drawn[i]] = true;
+  for (i = 1; i <= total; i++) if (!seen[i]) out.push(i);
+  return out;
+}
+/* Sorteia a próxima pedra sem repetir; null quando acabaram. */
+function drawNext(drawn, total) {
+  var rest = remainingNumbers(drawn, total);
+  if (!rest.length) return null;
+  return rest[randInt(0, rest.length - 1)];
+}
+function letterFor(n, total) {
+  if (total !== 75) return '';
+  return 'BINGO'.charAt(Math.min(4, Math.floor((n - 1) / 15)));
+}
+function labelFor(n, total) {
+  var l = letterFor(n, total);
+  return l ? l + '-' + n : String(n);
+}
+/* Cartela 75: 5x5, colunas B(1-15) I(16-30) N(31-45) G(46-60) O(61-75),
+   centro livre (0). Retorna array de 25 números, linha a linha. */
+function generateCardGrid() {
+  var cols = [], c, i;
+  for (c = 0; c < 5; c++) {
+    var pool = [];
+    for (i = 1; i <= 15; i++) pool.push(c * 15 + i);
+    cols.push(shuffle(pool).slice(0, 5).sort(function (a, b) { return a - b; }));
+  }
+  var grid = [];
+  for (var r = 0; r < 5; r++)
+    for (c = 0; c < 5; c++)
+      grid.push(r === 2 && c === 2 ? 0 : cols[c][r]);
+  return grid;
+}
+function isValidCardGrid(grid) {
+  if (!grid || grid.length !== 25 || grid[12] !== 0) return false;
+  for (var c = 0; c < 5; c++) {
+    var seen = {};
+    for (var r = 0; r < 5; r++) {
+      var n = grid[r * 5 + c];
+      if (r === 2 && c === 2) continue;
+      if (n < c * 15 + 1 || n > c * 15 + 15 || seen[n]) return false;
+      seen[n] = true;
+    }
+  }
+  return true;
+}
+var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function generateCode() {
+  var s = '';
+  for (var i = 0; i < 6; i++) s += CODE_CHARS.charAt(randInt(0, CODE_CHARS.length - 1));
+  return s;
+}
+function b64urlEncode(str) {
+  var b64 = typeof btoa !== 'undefined'
+    ? btoa(unescape(encodeURIComponent(str)))
+    : Buffer.from(str, 'utf8').toString('base64');
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64urlDecode(s) {
+  var b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  if (typeof atob !== 'undefined') return decodeURIComponent(escape(atob(b64)));
+  return Buffer.from(b64, 'base64').toString('utf8');
+}
+/* A cartela viaja no fragmento do link: #cartela=v1.<payload> */
+function encodeCard(card) {
+  return 'v1.' + b64urlEncode(JSON.stringify({ c: card.code, g: card.grid }));
+}
+function decodeCard(payload) {
+  try {
+    if (!payload || payload.indexOf('v1.') !== 0) return null;
+    var data = JSON.parse(b64urlDecode(payload.slice(3)));
+    if (!data || typeof data.c !== 'string' || !isValidCardGrid(data.g)) return null;
+    return { code: data.c.slice(0, 12), grid: data.g };
+  } catch (e) { return null; }
+}
+var WIN_LINES = [
+  [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+  [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+  [0,6,12,18,24],[4,8,12,16,20]
+];
+/* marks: array de 25 booleanos (centro conta como marcado).
+   Retorna {lines:[índices das linhas completas], full:bool, marked:n} */
+function cardWins(marks) {
+  var m = marks.slice(); m[12] = true;
+  var lines = [], marked = 0, i, j;
+  for (i = 0; i < 25; i++) if (m[i]) marked++;
+  for (i = 0; i < WIN_LINES.length; i++) {
+    var ok = true;
+    for (j = 0; j < 5; j++) if (!m[WIN_LINES[i][j]]) { ok = false; break; }
+    if (ok) lines.push(i);
+  }
+  return { lines: lines, full: marked === 25, marked: marked };
+}
+/* Rastreio do organizador: compara os números da cartela com as pedras
+   sorteadas, independente das marcações manuais/automáticas. */
+function trackCard(card, drawn) {
+  var drawnSet = {}, i, j;
+  (drawn || []).forEach(function (n) { drawnSet[n] = true; });
+  var hits = 0, missingNumbers = [];
+  card.grid.forEach(function (n, idx) {
+    if (idx === 12 || !n) return;
+    if (drawnSet[n]) hits++; else missingNumbers.push(n);
+  });
+  var completeLines = [], missingLine = 5, closestLineMissing = [];
+  WIN_LINES.forEach(function (line, lineIdx) {
+    var missing = [];
+    line.forEach(function (idx) {
+      if (idx !== 12 && !drawnSet[card.grid[idx]]) missing.push(card.grid[idx]);
+    });
+    if (!missing.length) completeLines.push(lineIdx);
+    if (missing.length < missingLine) {
+      missingLine = missing.length;
+      closestLineMissing = [missing.slice()];
+    } else if (missing.length === missingLine && missing.length > 0) {
+      closestLineMissing.push(missing.slice());
+    }
+  });
+  var missingFull = 24 - hits;
+  return {
+    code: card.code, hits: hits, totalNumbers: 24,
+    missingFull: missingFull, missingNumbers: missingNumbers,
+    missingLine: completeLines.length ? 0 : missingLine,
+    closestLineMissing: completeLines.length ? [] : closestLineMissing,
+    lines: completeLines, hasLine: completeLines.length > 0,
+    full: missingFull === 0,
+    status: missingFull === 0 ? 'full' : (completeLines.length ? 'line' : 'playing')
+  };
+}
+function trackCards(cards, drawn) {
+  return (cards || []).map(function (card) { return trackCard(card, drawn); })
+    .sort(function (a, b) {
+      if (a.full !== b.full) return a.full ? -1 : 1;
+      if (a.missingFull !== b.missingFull) return a.missingFull - b.missingFull;
+      if (a.missingLine !== b.missingLine) return a.missingLine - b.missingLine;
+      if (a.hits !== b.hits) return b.hits - a.hits;
+      return String(a.code).localeCompare(String(b.code));
+    });
+}
+/* Eventos no momento exato em que a pedra sai. Comparar antes/depois evita
+   repetir linha/cartela cheia nas pedras seguintes. */
+function trackingEvents(cards, drawnBefore, picked) {
+  if (!picked || (drawnBefore || []).indexOf(picked) >= 0) return [];
+  var drawnAfter = (drawnBefore || []).concat([picked]);
+  var events = [];
+  (cards || []).forEach(function (card) {
+    var before = trackCard(card, drawnBefore);
+    var after = trackCard(card, drawnAfter);
+    if (!before.full && after.full) {
+      events.push({ type: 'full', code: card.code, picked: picked, track: after });
+    } else if (!before.hasLine && after.hasLine) {
+      events.push({ type: 'line', code: card.code, picked: picked, track: after });
+    }
+  });
+  return events;
+}
+/* Gera até 100 cartelas sem repetir grade nem código. */
+function generateCards(qty) {
+  var total = Math.max(1, Math.min(100, Math.floor(Number(qty) || 1)));
+  var cards = [], usedCodes = {}, usedGrids = {}, guard = 0;
+  while (cards.length < total && guard++ < total * 100) {
+    var grid = generateCardGrid();
+    var key = grid.join(',');
+    if (usedGrids[key]) continue;
+    var code = generateCode();
+    while (usedCodes[code]) code = generateCode();
+    usedCodes[code] = true;
+    usedGrids[key] = true;
+    cards.push({ code: code, grid: grid });
+  }
+  return cards;
+}
+function filterCardsByCode(cards, query) {
+  var q = String(query || '').trim().toUpperCase();
+  if (!q) return (cards || []).slice();
+  return (cards || []).filter(function (card) {
+    return String(card.code).toUpperCase().indexOf(q) >= 0;
+  });
+}
+/* Lista para festa: código + link, uma cartela por linha. */
+function formatCardLinks(cards, base) {
+  return (cards || []).map(function (card) {
+    return card.code + ' ' + base + '#cartela=' + encodeCard(card);
+  }).join('\n');
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { randInt: randInt, shuffle: shuffle, remainingNumbers: remainingNumbers,
+    drawNext: drawNext, letterFor: letterFor, labelFor: labelFor,
+    generateCardGrid: generateCardGrid, isValidCardGrid: isValidCardGrid,
+    generateCode: generateCode, generateCards: generateCards,
+    filterCardsByCode: filterCardsByCode, formatCardLinks: formatCardLinks,
+    encodeCard: encodeCard, decodeCard: decodeCard,
+    cardWins: cardWins, WIN_LINES: WIN_LINES, trackCard: trackCard,
+    trackCards: trackCards, trackingEvents: trackingEvents };
+}
+/*LOGIC-END*/
+
+/* ---------- Estado e utilidades ---------- */
+function $(id) { return document.getElementById(id); }
+var reducedMotion = window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+var toastTimer = 0;
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+function store(key, value) {
+  try {
+    if (value === undefined) {
+      var raw = localStorage.getItem('bingofortal.' + key);
+      return raw ? JSON.parse(raw) : null;
+    }
+    localStorage.setItem('bingofortal.' + key, JSON.stringify(value));
+  } catch (e) { return null; }
+}
+
+var state = {
+  total: 75, drawn: [], drawing: false,
+  auto: false, autoTimer: 0, intervalSec: 5,
+  voice: false, autoMark: true,
+  cardsQty: 4, cards: [], cardSearch: '', cardsVisible: 20,
+  trackingShowAll: false, shared: null, guest: false,
+  history: []
+};
+function saveState() {
+  if (state.guest) return; /* convidado não altera dados do organizador */
+  store('game', { total: state.total, drawn: state.drawn });
+  store('settings', { intervalSec: state.intervalSec, voice: state.voice,
+    autoMark: state.autoMark, cardsQty: state.cardsQty });
+  store('cards', state.cards);
+  store('history', state.history);
+}
+function loadState() {
+  var game = store('game'), settings = store('settings');
+  if (game && (game.total === 75 || game.total === 90) && Array.isArray(game.drawn)) {
+    state.total = game.total;
+    state.drawn = game.drawn.filter(function (n) { return n >= 1 && n <= game.total; });
+  }
+  if (settings) {
+    if ([3, 5, 8].indexOf(settings.intervalSec) >= 0) state.intervalSec = settings.intervalSec;
+    state.voice = !!settings.voice;
+    state.autoMark = settings.autoMark !== false;
+    if (settings.cardsQty >= 1 && settings.cardsQty <= 100) state.cardsQty = settings.cardsQty;
+  }
+  var cards = store('cards');
+  if (Array.isArray(cards)) state.cards = cards.filter(function (c) {
+    return c && isValidCardGrid(c.grid) && Array.isArray(c.marks);
+  });
+  var history = store('history');
+  if (Array.isArray(history)) state.history = history.slice(0, 30);
+}
+
+function go(name) {
+  /* Quem recebe a cartela por link fica só na própria cartela:
+     sem chamador, sem outras cartelas e sem rastreio. */
+  if (state.guest) name = 'shared';
+  ['caller', 'cards', 'shared', 'history'].forEach(function (s) {
+    $('scr-' + s).classList.toggle('active', s === name);
+  });
+  ['caller', 'cards', 'history'].forEach(function (s) {
+    $('tab-' + s).classList.toggle('on', s === name);
+  });
+  globe.active = name === 'caller';
+  if (globe.active) { syncBalls(); drawGlobe(performance.now()); if (!reducedMotion) wakeGlobe(); }
+  else if (globe.raf) { cancelAnimationFrame(globe.raf); globe.raf = 0; }
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Globo de sorteio (adaptado do Sorteia Aí v0.3.0) ---------- */
+var BALL_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#4ade80', '#fb923c'];
+var globe = {
+  balls: [], raf: 0, last: 0, angle: 0, angVel: 0, tilt: 0, tiltVel: 0,
+  dragging: false, pointerId: null, lastX: 0, lastY: 0, lastT: 0, velX: 0, velY: 0,
+  shakeUntil: 0, drawAnim: null, active: true, ready: false, settled: true
+};
+var GW = 340, GH = 356, GCX = 158, GCY = 150, GR = 128;
+function ballColor(n) {
+  var band = state.total === 75 ? 15 : 18;
+  return BALL_COLORS[Math.min(4, Math.floor((n - 1) / band))];
+}
+function syncBalls() {
+  var rest = remainingNumbers(state.drawn, state.total);
+  var visible = Math.min(28, rest.length);
+  var balls = globe.balls;
+  while (balls.length > visible) balls.pop();
+  for (var i = 0; i < visible; i++) {
+    var n = rest[Math.floor(i * rest.length / Math.max(1, visible))];
+    if (!balls[i]) {
+      var col = i % 7, row = Math.floor(i / 7);
+      balls[i] = {
+        x: GCX - 78 + col * 26 + (row % 2) * 8 + Math.sin(i * 12.9898) * 5,
+        y: GCY + 84 - row * 27 + Math.cos(i * 7.233) * 4,
+        vx: Math.sin(i * 3.7) * 26, vy: -Math.abs(Math.cos(i * 5.1)) * 34, r: 14.5, n: n
+      };
+    }
+    balls[i].n = n;
+  }
+}
+function sizeCanvas() {
+  var canvas = $('bingo-globe');
+  if (!canvas) return null;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var w = Math.round(GW * dpr), h = Math.round(GH * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  var ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+function drawBall(ctx, x, y, r, n, label) {
+  var color = ballColor(n);
+  var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.15, x, y, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, color); g.addColorStop(1, color);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r * 0.58, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fill();
+  ctx.fillStyle = '#2e1065'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 ' + Math.max(9, r * (label && label.length > 2 ? 0.52 : 0.72)) + 'px system-ui, sans-serif';
+  ctx.fillText(label || String(n), x, y + 0.5);
+}
+function drawGlobe(now) {
+  var ctx = sizeCanvas();
+  if (!ctx) return;
+  ctx.clearRect(0, 0, GW, GH);
+  ctx.beginPath(); ctx.ellipse(170, 342, 112, 12, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fill();
+  var baseGrad = ctx.createLinearGradient(60, 292, 280, 344);
+  baseGrad.addColorStop(0, '#7c3aed'); baseGrad.addColorStop(0.55, '#db2777'); baseGrad.addColorStop(1, '#f97316');
+  ctx.fillStyle = baseGrad;
+  ctx.beginPath();
+  ctx.moveTo(142, 272); ctx.lineTo(198, 272); ctx.lineTo(214, 308); ctx.lineTo(126, 308); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(82, 306, 176, 30, 15); else ctx.rect(82, 306, 176, 30);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.28)';
+  ctx.beginPath(); ctx.ellipse(170, 309, 72, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.translate(GCX, GCY + GR);
+  ctx.rotate(globe.tilt * 0.045);
+  ctx.translate(-GCX, -(GCY + GR));
+  var glass = ctx.createRadialGradient(GCX - 48, GCY - 58, 18, GCX, GCY, GR + 8);
+  glass.addColorStop(0, 'rgba(255,255,255,.30)');
+  glass.addColorStop(0.45, 'rgba(196,181,253,.13)');
+  glass.addColorStop(1, 'rgba(124,58,237,.22)');
+  ctx.beginPath(); ctx.arc(GCX, GCY, GR, 0, Math.PI * 2);
+  ctx.fillStyle = glass; ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(GCX, GCY, GR - 3, 0, Math.PI * 2); ctx.clip();
+  globe.balls.forEach(function (b) { drawBall(ctx, b.x, b.y, b.r, b.n); });
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 2;
+  for (var i = 0; i < 3; i++) {
+    var rx = Math.max(5, GR * Math.abs(Math.cos(globe.angle + i * Math.PI / 3)));
+    ctx.beginPath(); ctx.ellipse(GCX, GCY, rx, GR, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.ellipse(GCX, GCY, GR, GR * 0.34, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,.20)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(GCX, GCY, GR, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,.72)'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(GCX, GCY, GR - 5, Math.PI * 1.08, Math.PI * 1.52);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.fillStyle = baseGrad;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(GCX - 34, GCY - GR - 13, 68, 24, 11);
+  else ctx.rect(GCX - 34, GCY - GR - 13, 68, 24);
+  ctx.fill();
+  ctx.restore();
+
+  var anim = globe.drawAnim;
+  if (anim && anim.phase === 'emerge') {
+    var t = Math.min(1, (now - anim.start) / 560);
+    var ease = 1 - Math.pow(1 - t, 3);
+    var sx = GCX, sy = GCY - GR + 8, ex = 288, ey = 286;
+    var x = sx + (ex - sx) * ease;
+    var y = sy + (ey - sy) * ease - Math.sin(ease * Math.PI) * 54;
+    var r = 19 + 31 * ease;
+    ctx.save();
+    ctx.shadowColor = 'rgba(219,39,119,.65)'; ctx.shadowBlur = 24;
+    drawBall(ctx, x, y, r, anim.picked, labelFor(anim.picked, state.total));
+    ctx.restore();
+  }
+}
+function impulse(dx, dy, strength) {
+  globe.balls.forEach(function (b) {
+    var rx = b.x - GCX, ry = b.y - GCY;
+    b.vx += (dx * 2.4 - ry * dx * 0.028) * strength;
+    b.vy += (dy * 2.0 + rx * dx * 0.016 - Math.abs(dx) * 0.55) * strength;
+  });
+  globe.settled = false;
+}
+function stepGlobe(now) {
+  globe.raf = 0;
+  if (!globe.active || document.hidden) return;
+  var dt = Math.min(0.033, Math.max(0.001, (now - (globe.last || now)) / 1000));
+  globe.last = now;
+  var shaking = now < globe.shakeUntil;
+  if (shaking) {
+    globe.angle += Math.sin(now / 34) * 0.055;
+    globe.tilt = Math.sin(now / 47) * 0.85;
+    if (Math.random() < 0.55) impulse((Math.random() - 0.5) * 15, -Math.random() * 9, 0.32);
+  } else if (!globe.dragging) {
+    globe.angle += globe.angVel * dt;
+    globe.angVel *= Math.pow(0.12, dt);
+    globe.tilt += globe.tiltVel * dt;
+    globe.tiltVel += (-globe.tilt * 26 - globe.tiltVel * 5.5) * dt;
+    if (Math.abs(globe.angVel) > 0.25) impulse(globe.angVel * 1.7, 0, dt * 2.4);
+  }
+  var maxSpeed = 0;
+  globe.balls.forEach(function (b) {
+    b.vy += 880 * dt;
+    b.vx *= Math.pow(0.45, dt); b.vy *= Math.pow(0.72, dt);
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    var dx = b.x - GCX, dy = b.y - GCY;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
+    var limit = GR - b.r - 3;
+    if (dist > limit) {
+      var nx = dx / dist, ny = dy / dist;
+      b.x = GCX + nx * limit; b.y = GCY + ny * limit;
+      var vn = b.vx * nx + b.vy * ny;
+      if (vn > 0) {
+        b.vx -= 1.62 * vn * nx; b.vy -= 1.62 * vn * ny;
+        b.vx *= 0.94; b.vy *= 0.94;
+      }
+    }
+    maxSpeed = Math.max(maxSpeed, Math.abs(b.vx), Math.abs(b.vy));
+  });
+  for (var i = 0; i < globe.balls.length; i++) {
+    for (var j = i + 1; j < globe.balls.length; j++) {
+      var a = globe.balls[i], c = globe.balls[j];
+      var px = c.x - a.x, py = c.y - a.y;
+      var min = a.r + c.r, d2 = px * px + py * py;
+      if (d2 > 0.01 && d2 < min * min) {
+        var d = Math.sqrt(d2), ux = px / d, uy = py / d, overlap = (min - d) / 2;
+        a.x -= ux * overlap; a.y -= uy * overlap;
+        c.x += ux * overlap; c.y += uy * overlap;
+        var rel = (c.vx - a.vx) * ux + (c.vy - a.vy) * uy;
+        if (rel < 0) {
+          var imp = -rel * 0.58;
+          a.vx -= imp * ux; a.vy -= imp * uy;
+          c.vx += imp * ux; c.vy += imp * uy;
+        }
+      }
+    }
+  }
+  var anim = globe.drawAnim;
+  if (anim && anim.phase === 'shake' && now >= globe.shakeUntil) {
+    anim.phase = 'emerge'; anim.start = now;
+  } else if (anim && anim.phase === 'emerge' && now - anim.start >= 560) {
+    var picked = anim.picked;
+    globe.drawAnim = null;
+    finishDraw(picked);
+  }
+  drawGlobe(now);
+  var moving = globe.dragging || shaking || !!globe.drawAnim ||
+    maxSpeed > 14 || Math.abs(globe.angVel) > 0.08 || Math.abs(globe.tilt) > 0.02;
+  globe.settled = !moving;
+  if (moving) globe.raf = requestAnimationFrame(stepGlobe);
+}
+function wakeGlobe() {
+  if (!globe.active || document.hidden || globe.raf) return;
+  globe.last = performance.now();
+  globe.raf = requestAnimationFrame(stepGlobe);
+}
+function initGlobe() {
+  if (globe.ready) return;
+  var canvas = $('bingo-globe');
+  if (!canvas) return;
+  globe.ready = true;
+  syncBalls();
+  drawGlobe(performance.now());
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  canvas.addEventListener('pointerdown', function (e) {
+    if (state.drawing) return;
+    e.preventDefault();
+    globe.dragging = true;
+    globe.pointerId = e.pointerId;
+    globe.lastX = e.clientX; globe.lastY = e.clientY;
+    globe.lastT = performance.now();
+    globe.velX = 0; globe.velY = 0;
+    globe.angVel = 0; globe.tiltVel = 0;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    wakeGlobe();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!globe.dragging || e.pointerId !== globe.pointerId) return;
+    e.preventDefault();
+    var now = performance.now();
+    var dx = e.clientX - globe.lastX;
+    var dy = e.clientY - globe.lastY;
+    var dt = Math.max(1, now - globe.lastT);
+    globe.velX = globe.velX * 0.65 + (dx / dt) * 0.35;
+    globe.velY = globe.velY * 0.65 + (dy / dt) * 0.35;
+    globe.lastX = e.clientX; globe.lastY = e.clientY; globe.lastT = now;
+    globe.angle += dx * 0.014;
+    globe.tilt = Math.max(-1, Math.min(1, globe.tilt + dx * 0.006));
+    impulse(dx, dy, reducedMotion ? 0.35 : 1);
+    if (reducedMotion) drawGlobe(now); else wakeGlobe();
+  });
+  function endDrag(e) {
+    if (!globe.dragging || e.pointerId !== globe.pointerId) return;
+    globe.dragging = false;
+    globe.pointerId = null;
+    if (!reducedMotion) {
+      globe.angVel = Math.max(-9, Math.min(9, globe.velX * 11));
+      globe.tiltVel = Math.max(-5, Math.min(5, globe.velX * 4));
+      impulse(globe.velX * 9, globe.velY * 7, 0.75);
+      wakeGlobe();
+    } else {
+      globe.tilt = 0;
+      drawGlobe(performance.now());
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (globe.raf) cancelAnimationFrame(globe.raf);
+      globe.raf = 0;
+    } else if (globe.active) {
+      drawGlobe(performance.now());
+      if (!reducedMotion) wakeGlobe();
+    }
+  });
+  window.addEventListener('resize', function () {
+    if (globe.active) drawGlobe(performance.now());
+  });
+}
+window.__bingoState = function () {
+  return {
+    total: state.total, drawn: state.drawn.slice(), drawing: state.drawing,
+    auto: state.auto, cards: state.cards.length,
+    tracked: trackCards(state.cards, state.total === 75 ? state.drawn : []),
+    balls: globe.balls.length, angle: globe.angle, dragging: globe.dragging,
+    checksum: Math.round(globe.balls.reduce(function (s, b) {
+      return s + b.x * 3 + b.y * 7 + b.vx + b.vy;
+    }, 0))
+  };
+};
+
+/* ---------- Chamador ---------- */
+function renderCaller() {
+  $('mode-75').classList.toggle('on', state.total === 75);
+  $('mode-90').classList.toggle('on', state.total === 90);
+  [3, 5, 8].forEach(function (s) {
+    $('int-' + s).classList.toggle('on', state.intervalSec === s);
+  });
+  $('voice-on').checked = state.voice;
+  $('automark-on').checked = state.autoMark;
+  $('automark-on-2').checked = state.autoMark;
+  var last = state.drawn[state.drawn.length - 1];
+  if (last) {
+    $('bingo-letter').textContent = state.total === 75 ? letterFor(last, 75) : 'Nº';
+    $('bingo-num').textContent = last;
+  } else {
+    $('bingo-letter').textContent = '•';
+    $('bingo-num').textContent = '?';
+  }
+  var lb = $('last-balls'); lb.innerHTML = '';
+  state.drawn.slice(-6).reverse().forEach(function (n, i) {
+    var s = document.createElement('span');
+    s.className = 'miniball' + (i === 0 ? ' first' : '');
+    s.textContent = labelFor(n, state.total);
+    lb.appendChild(s);
+  });
+  $('bingo-count').textContent = state.drawn.length
+    ? state.drawn.length + ' de ' + state.total + ' pedras sorteadas · faltam ' +
+      (state.total - state.drawn.length) + '.'
+    : 'Nenhuma pedra sorteada ainda.';
+  var btn = $('bingo-draw');
+  btn.disabled = state.drawing || state.drawn.length >= state.total;
+  btn.textContent = state.drawn.length >= state.total ? 'Todas as pedras saíram!'
+    : (state.drawing ? 'Misturando…' : 'Sortear pedra');
+  $('auto-btn').textContent = state.auto ? 'Pausar automático' : 'Automático';
+  var grid = $('bingo-grid');
+  grid.className = 'bingo-grid ' + (state.total === 75 ? 'c15' : 'c10');
+  grid.innerHTML = '';
+  for (var n = 1; n <= state.total; n++) {
+    var cell = document.createElement('span');
+    cell.textContent = n;
+    if (state.drawn.indexOf(n) >= 0) cell.className = 'on';
+    if (n === last) cell.className += ' last';
+    grid.appendChild(cell);
+  }
+  syncBalls();
+  if (globe.active) drawGlobe(performance.now());
+}
+function speak(text, keepQueue) {
+  if (!state.voice) return;
+  try {
+    if (!('speechSynthesis' in window)) return;
+    if (!keepQueue) window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pt-BR';
+    u.rate = 0.92;
+    var voices = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('pt') === 0) {
+        u.voice = voices[i]; break;
+      }
+    }
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* sem voz disponível: segue o jogo */ }
+}
+function announce(n) {
+  speak(state.total === 75
+    ? 'Letra ' + letterFor(n, 75) + ', número ' + n
+    : 'Número ' + n);
+}
+function finishDraw(picked) {
+  var drawnBefore = state.drawn.slice();
+  var events = state.total === 75 ? trackingEvents(state.cards, drawnBefore, picked) : [];
+  state.drawn.push(picked);
+  state.drawing = false;
+  renderCaller();
+  var hero = $('bingo-hero');
+  hero.classList.remove('pop'); void hero.offsetWidth; hero.classList.add('pop');
+  vibrate(25);
+  announce(picked);
+  if (state.autoMark) autoMarkCards(picked);
+  renderTracking();
+  saveState();
+  if (events.length) showTrackingAlert(events, picked);
+  if (!reducedMotion) wakeGlobe();
+  if (state.drawn.length >= state.total) {
+    stopAuto();
+    recordHistory();
+    toast('Bingo completo: todas as ' + state.total + ' pedras saíram! 🎉');
+    celebrate();
+  }
+}
+function drawUI() {
+  if (state.drawing) return;
+  var picked = drawNext(state.drawn, state.total);
+  if (picked === null) return;
+  if (reducedMotion) { finishDraw(picked); return; }
+  state.drawing = true;
+  renderCaller();
+  var now = performance.now();
+  globe.shakeUntil = now + 880;
+  globe.drawAnim = { phase: 'shake', start: now, picked: picked };
+  impulse(10, -8, 0.8);
+  vibrate([18, 35, 18]);
+  wakeGlobe();
+}
+function setMode(total) {
+  if (state.total === total || state.drawing) return;
+  if (state.drawn.length) {
+    openModal('Trocar para bingo ' + total + '?',
+      'A partida atual vai para o histórico e um bingo novo começa.',
+      function () { recordHistory(); startFresh(total); });
+  } else {
+    startFresh(total);
+  }
+}
+function startFresh(total) {
+  stopAuto();
+  state.total = total;
+  state.drawn = [];
+  state.drawing = false;
+  globe.drawAnim = null; globe.shakeUntil = 0;
+  globe.angle = 0; globe.angVel = 0; globe.tilt = 0; globe.tiltVel = 0;
+  globe.balls = [];
+  renderCaller();
+  renderCards();
+  saveState();
+  if (!reducedMotion) wakeGlobe();
+}
+function askReset() {
+  if (!state.drawn.length) { toast('O globo já está cheio 🎱'); return; }
+  openModal('Reiniciar o bingo?',
+    'As ' + state.drawn.length + ' pedras sorteadas voltam para o globo e a partida atual vai para o histórico.',
+    function () { recordHistory(); startFresh(state.total); toast('Bingo reiniciado 🎱'); });
+}
+function setIntervalSec(sec) {
+  state.intervalSec = sec;
+  renderCaller();
+  saveState();
+  if (state.auto) { stopAuto(); toggleAuto(); }
+}
+function toggleAuto() {
+  if (state.auto) { stopAuto(); renderCaller(); return; }
+  if (state.drawn.length >= state.total) return;
+  state.auto = true;
+  renderCaller();
+  drawUI();
+  state.autoTimer = setInterval(function () {
+    if (!state.drawing) drawUI();
+  }, state.intervalSec * 1000);
+}
+function stopAuto() {
+  state.auto = false;
+  if (state.autoTimer) clearInterval(state.autoTimer);
+  state.autoTimer = 0;
+}
+function setVoice(on) {
+  state.voice = !!on;
+  saveState();
+  renderCaller();
+  if (on) speak('Chamada por voz ligada. Boa sorte!');
+}
+function setAutoMark(on) {
+  state.autoMark = !!on;
+  saveState();
+  renderCaller();
+}
+
+/* ---------- Confirmação ---------- */
+var modalAction = null;
+function openModal(title, text, action) {
+  $('modal-title').textContent = title;
+  $('modal-text').textContent = text;
+  modalAction = action;
+  $('modal').classList.add('show');
+}
+function closeModal() {
+  $('modal').classList.remove('show');
+  modalAction = null;
+}
+$('modal-yes').addEventListener('click', function () {
+  var action = modalAction;
+  closeModal();
+  if (action) action();
+});
+$('modal').addEventListener('click', function (e) {
+  if (e.target === $('modal')) closeModal();
+});
+
+/* ---------- Histórico ---------- */
+function recordHistory() {
+  if (!state.drawn.length) return;
+  state.history.unshift({
+    date: new Date().toISOString(),
+    total: state.total,
+    drawn: state.drawn.slice()
+  });
+  state.history = state.history.slice(0, 30);
+  renderHistory();
+}
+function renderHistory() {
+  var list = $('history-list');
+  list.innerHTML = '';
+  $('history-empty').style.display = state.history.length ? 'none' : '';
+  $('history-clear').style.display = state.history.length ? '' : 'none';
+  state.history.forEach(function (h) {
+    var d = new Date(h.date);
+    var when = d.toLocaleDateString('pt-BR') + ' às ' +
+      d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    var div = document.createElement('div');
+    div.className = 'hist-item';
+    var m = document.createElement('div'); m.className = 'm';
+    m.textContent = 'Bingo ' + h.total + ' · ' + h.drawn.length + ' pedras';
+    var r = document.createElement('div'); r.className = 'r';
+    r.textContent = h.drawn.map(function (n) { return labelFor(n, h.total); }).join('  •  ');
+    var w = document.createElement('div'); w.className = 'w'; w.textContent = when;
+    div.appendChild(m); div.appendChild(r); div.appendChild(w);
+    list.appendChild(div);
+  });
+}
+function clearHistory() {
+  openModal('Apagar o histórico?', 'Todas as partidas guardadas serão apagadas deste aparelho.',
+    function () { state.history = []; renderHistory(); saveState(); toast('Histórico apagado'); });
+}
+
+/* ---------- Celebração ---------- */
+function celebrate() {
+  vibrate([40, 60, 40, 60, 90]);
+  if (reducedMotion) return;
+  var canvas = $('confetti');
+  var ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  canvas.style.display = 'block';
+  var colors = ['#c084fc', '#f472b6', '#fb923c', '#fde68a', '#4ade80', '#38bdf8'];
+  var parts = [];
+  for (var i = 0; i < 130; i++) {
+    parts.push({
+      x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
+      vx: (Math.random() - 0.5) * 2.4, vy: 2.4 + Math.random() * 3.4,
+      s: 6 + Math.random() * 7, rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.24, color: colors[i % colors.length]
+    });
+  }
+  var start = performance.now();
+  (function frame(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62);
+      ctx.restore();
+    });
+    if (now - start < 2400) requestAnimationFrame(frame);
+    else { canvas.style.display = 'none'; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  })(start);
+}
+
+/* ---------- Rastreio das cartelas ---------- */
+function trackingStatusText(t) {
+  if (t.full) return '🎉 Cartela cheia!';
+  if (t.missingFull === 1) return '⚠️ Falta 1!';
+  if (t.hasLine) return '⭐ Fez linha';
+  if (t.missingLine === 1) return 'Falta 1 p/ linha';
+  return 'Em jogo';
+}
+function renderTrackingSummary(el, tracked) {
+  if (!el) return;
+  el.innerHTML = '';
+  if (!tracked.length) return;
+  var near = tracked.filter(function (t) { return !t.full && t.missingFull === 1; }).length;
+  var lineNear = tracked.filter(function (t) {
+    return !t.full && !t.hasLine && t.missingLine === 1;
+  }).length;
+  var lines = tracked.filter(function (t) { return t.hasLine && !t.full; }).length;
+  var full = tracked.filter(function (t) { return t.full; }).length;
+  [
+    [tracked.length + (tracked.length === 1 ? ' cartela' : ' cartelas'), ''],
+    ['⚠️ ' + near + ' falta 1 p/ cheia', near ? 'hot' : ''],
+    ['⭐ ' + lines + (lines === 1 ? ' linha' : ' linhas'), lines ? 'win' : ''],
+    ['🎉 ' + full + (full === 1 ? ' cheia' : ' cheias'), full ? 'hot' : ''],
+    [lineNear + ' falta 1 p/ linha', '']
+  ].forEach(function (item) {
+    var chip = document.createElement('span');
+    chip.className = item[1]; chip.textContent = item[0];
+    el.appendChild(chip);
+  });
+}
+function renderTrackingList(el, emptyEl, summaryEl, moreEl, query) {
+  if (!el) return;
+  var allTracked = trackCards(state.cards, state.total === 75 ? state.drawn : []);
+  var tracked = query ? allTracked.filter(function (t) {
+    return String(t.code).toUpperCase().indexOf(query) >= 0;
+  }) : allTracked;
+  renderTrackingSummary(summaryEl, allTracked);
+  el.innerHTML = '';
+  if (emptyEl) {
+    emptyEl.style.display = tracked.length ? 'none' : '';
+    if (allTracked.length && query) emptyEl.textContent = 'Nenhuma cartela com esse código.';
+  }
+  /* Com 100 cartelas, o topo do rastreio já mostra quem importa:
+     cheia, falta 1 e linha primeiro, sem rolar a lista inteira. */
+  var visible = state.trackingShowAll || query ? tracked : tracked.slice(0, 12);
+  var frag = document.createDocumentFragment();
+  visible.forEach(function (t) {
+    var item = document.createElement('div');
+    item.className = 'track-item' + (t.full ? ' fullwin' :
+      (t.missingFull === 1 ? ' near' : (t.hasLine ? ' linewin' : '')));
+    item.setAttribute('data-code', t.code);
+    var code = document.createElement('div'); code.className = 'tcode';
+    code.textContent = 'Cartela ' + t.code;
+    var status = document.createElement('div'); status.className = 'tstatus';
+    status.textContent = trackingStatusText(t);
+    var meta = document.createElement('div'); meta.className = 'tmeta';
+    if (state.total !== 75) {
+      meta.textContent = 'Cartelas são de bingo 75; volte ao modo 75 para rastrear.';
+    } else if (t.full) {
+      meta.textContent = t.hits + '/' + t.totalNumbers + ' números saíram · cartela completa, não deixe passar!';
+    } else {
+      var lineText = t.hasLine ? 'linha já feita' :
+        ((t.missingLine === 1 ? 'falta 1' : 'faltam ' + t.missingLine) + ' para linha' +
+          (t.missingLine === 1 && t.closestLineMissing.length
+            ? ' (' + t.closestLineMissing.map(function (m) { return labelFor(m[0], 75); }).join(' ou ') + ')' : ''));
+      var fullText = (t.missingFull === 1 ? 'falta 1' : 'faltam ' + t.missingFull) + ' para cartela cheia' +
+        (t.missingFull === 1 ? ' (' + labelFor(t.missingNumbers[0], 75) + ')' : '');
+      meta.textContent = t.hits + '/' + t.totalNumbers + ' números saíram · ' + lineText + ' · ' + fullText + '.';
+    }
+    var progress = document.createElement('div'); progress.className = 'track-progress';
+    var bar = document.createElement('i');
+    bar.style.width = Math.round(t.hits / t.totalNumbers * 100) + '%';
+    progress.appendChild(bar);
+    item.appendChild(code); item.appendChild(status);
+    item.appendChild(meta); item.appendChild(progress);
+    frag.appendChild(item);
+  });
+  el.appendChild(frag);
+  if (moreEl) {
+    var hasMore = tracked.length > visible.length;
+    moreEl.style.display = tracked.length > 12 && !query ? '' : 'none';
+    moreEl.textContent = state.trackingShowAll
+      ? 'Mostrar só as 12 mais perto'
+      : 'Mostrar todas as ' + tracked.length + ' no rastreio';
+    moreEl.setAttribute('data-has-more', hasMore ? '1' : '0');
+  }
+}
+function renderTracking() {
+  if (state.guest) return; /* rastreio só no aparelho de quem chama */
+  var query = String(state.cardSearch || '').trim().toUpperCase();
+  renderTrackingList($('tracking-list'), $('tracking-empty'),
+    $('tracking-summary'), $('tracking-more'), '');
+  renderTrackingList($('tracking-list-2'), $('tracking-empty-2'),
+    $('tracking-summary-2'), $('tracking-more-2'), query);
+}
+function toggleTrackingAll() {
+  state.trackingShowAll = !state.trackingShowAll;
+  renderTracking();
+}
+var trackingAlertQueue = [];
+function showTrackingAlert(events, picked) {
+  /* Pausa o automático para o prêmio não passar batido. */
+  if (state.auto) { stopAuto(); renderCaller(); }
+  trackingAlertQueue.push({ events: events, picked: picked });
+  if (!$('alert-modal').classList.contains('show')) presentTrackingAlert();
+}
+function presentTrackingAlert() {
+  var item = trackingAlertQueue[0];
+  if (!item) return;
+  var full = item.events.filter(function (e) { return e.type === 'full'; });
+  var line = item.events.filter(function (e) { return e.type === 'line'; });
+  var main = full.length ? full : line;
+  $('alert-icon').textContent = full.length ? '🎉' : '⭐';
+  $('alert-title').textContent = full.length ? 'BINGO! Cartela cheia!' : 'Linha completa!';
+  $('alert-text').textContent = 'Na pedra ' + labelFor(item.picked, 75) + ', ' +
+    (main.length === 1 ? 'esta cartela completou' : 'estas cartelas completaram') +
+    (full.length ? ' todos os números:' : ' uma linha:');
+  var codes = main.map(function (e) { return 'Cartela ' + e.code; });
+  if (full.length && line.length) {
+    codes.push('Linha também: ' + line.map(function (e) { return e.code; }).join(', '));
+  }
+  $('alert-codes').textContent = codes.join(' · ');
+  $('alert-modal').classList.add('show');
+  vibrate(full.length ? [80, 70, 80, 70, 160] : [60, 60, 110]);
+  speak(full.length
+    ? 'Bingo! Cartela cheia! Cartela ' + full.map(function (e) { return e.code; }).join(', ')
+    : 'Linha completa! Cartela ' + line.map(function (e) { return e.code; }).join(', '), true);
+  celebrate();
+  setTimeout(function () { try { $('alert-ok').focus(); } catch (e) {} }, 60);
+}
+function closeTrackingAlert() {
+  trackingAlertQueue.shift();
+  if (trackingAlertQueue.length) presentTrackingAlert();
+  else $('alert-modal').classList.remove('show');
+}
+
+/* ---------- Cartelas ---------- */
+var LETTER_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#4ade80', '#fb923c'];
+function newCard() {
+  var marks = [];
+  for (var i = 0; i < 25; i++) marks.push(i === 12);
+  return { code: generateCode(), grid: generateCardGrid(), marks: marks, celebrated: [] };
+}
+function syncCardsQty() {
+  var input = $('cards-qty'), range = $('cards-qty-range');
+  if (input) input.value = state.cardsQty;
+  if (range) range.value = state.cardsQty;
+  [10, 25, 50, 100].forEach(function (n) {
+    var b = $('qty-' + n);
+    if (b) b.classList.toggle('on', state.cardsQty === n);
+  });
+}
+function setCardsQty(qty, fromRange) {
+  state.cardsQty = Math.max(1, Math.min(100, Math.floor(Number(qty) || 1)));
+  syncCardsQty();
+  if (!fromRange) saveState();
+}
+function stepCards(delta) { setCardsQty(state.cardsQty + delta); }
+function generateCardsUI() {
+  var btn = $('generate-cards');
+  if (btn) { btn.disabled = true; btn.textContent = 'Gerando cartelas…'; }
+  /* Deixa o botão pintar antes de gerar; 100 cartelas levam poucos ms. */
+  requestAnimationFrame(function () {
+    state.cards = generateCards(state.cardsQty).map(function (card) {
+      var marks = [];
+      for (var i = 0; i < 25; i++) marks.push(i === 12);
+      var full = { code: card.code, grid: card.grid, marks: marks, celebrated: [] };
+      if (state.autoMark) markDrawnOnCard(full);
+      return full;
+    });
+    state.cardSearch = '';
+    state.cardsVisible = 20;
+    state.trackingShowAll = false;
+    var search = $('card-search');
+    if (search) search.value = '';
+    renderCards();
+    saveState();
+    if (btn) { btn.disabled = false; btn.textContent = 'Gerar cartelas'; }
+    toast(state.cards.length + (state.cards.length === 1 ? ' cartela gerada 🎱' : ' cartelas geradas 🎱'));
+  });
+}
+function setCardSearch(query) {
+  state.cardSearch = String(query || '').trim().toUpperCase();
+  state.cardsVisible = 20;
+  renderCards();
+}
+function showMoreCards() {
+  state.cardsVisible += 20;
+  renderCards();
+}
+function allCardLinksText() {
+  return '🎱 Cartelas do Bingo Fortal (' + state.cards.length + ')\n' +
+    'Envie um link para cada jogador. Quem abre marca tocando nos números anunciados.\n\n' +
+    formatCardLinks(state.cards, CARD_LINK_BASE);
+}
+function copyText(text, okMsg) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(ok ? okMsg : 'Não consegui copiar; tente compartilhar em lote');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+  } else fallback();
+}
+function copyAllCardLinks() {
+  if (!state.cards.length) return;
+  copyText(allCardLinksText(),
+    state.cards.length + ' links copiados! Cole onde quiser 📋');
+}
+function shareAllCards() {
+  if (!state.cards.length) return;
+  var text = allCardLinksText();
+  if (navigator.share) {
+    navigator.share({ title: 'Cartelas do Bingo Fortal', text: text })
+      .catch(function () {});
+  } else {
+    copyText(text, state.cards.length + ' links copiados! Cole onde quiser 📋');
+  }
+}
+function markDrawnOnCard(card) {
+  if (state.total !== 75) return;
+  card.grid.forEach(function (n, i) {
+    if (n && state.drawn.indexOf(n) >= 0) card.marks[i] = true;
+  });
+}
+function autoMarkCards(picked) {
+  if (state.total !== 75) return;
+  var changed = false;
+  state.cards.forEach(function (card) {
+    var idx = card.grid.indexOf(picked);
+    if (idx >= 0 && !card.marks[idx]) {
+      card.marks[idx] = true;
+      changed = true;
+      /* Com até 100 cartelas, quem celebra é o alerta do rastreio;
+         aqui só registra para não repetir toast/confete por cartela. */
+      var wins = cardWins(card.marks);
+      card.celebrated = wins.lines.slice();
+      if (wins.full) card.celebrated.push('full');
+    }
+  });
+  if (changed) { renderCards(); saveState(); }
+}
+function checkCardWin(card) {
+  var wins = cardWins(card.marks);
+  card.celebrated = card.celebrated || [];
+  var fresh = wins.lines.filter(function (l) { return card.celebrated.indexOf(l) < 0; });
+  if (wins.full && card.celebrated.indexOf('full') < 0) {
+    card.celebrated.push('full');
+    wins.lines.forEach(function (l) {
+      if (card.celebrated.indexOf(l) < 0) card.celebrated.push(l);
+    });
+    toast('BINGO! Cartela ' + card.code + ' cheia! 🎉');
+    speak('Bingo! Cartela cheia!');
+    celebrate();
+  } else if (fresh.length) {
+    fresh.forEach(function (l) { card.celebrated.push(l); });
+    toast('Linha completa na cartela ' + card.code + '! ⭐');
+    speak('Linha completa!');
+    celebrate();
+  }
+  return wins;
+}
+function toggleMark(card, idx) {
+  if (idx === 12) return;
+  card.marks[idx] = !card.marks[idx];
+  if (!card.marks[idx]) {
+    /* desmarcar pode desfazer uma linha: permite celebrar de novo depois */
+    var wins = cardWins(card.marks);
+    card.celebrated = (card.celebrated || []).filter(function (l) {
+      return l === 'full' ? wins.full : wins.lines.indexOf(l) >= 0;
+    });
+  }
+  vibrate(12);
+  checkCardWin(card);
+  renderCards();
+  if (state.shared && card === state.shared) saveSharedMarks();
+  saveState();
+}
+function cardElement(card, title) {
+  var wins = cardWins(card.marks);
+  var winCells = {};
+  wins.lines.forEach(function (l) {
+    WIN_LINES[l].forEach(function (i) { winCells[i] = true; });
+  });
+  var wrap = document.createElement('div');
+  wrap.className = 'cartela';
+  var seed = 0;
+  String(card.code).split('').forEach(function (ch) { seed += ch.charCodeAt(0); });
+  wrap.style.setProperty('--tilt', (((seed % 9) - 4) * 0.14).toFixed(2) + 'deg');
+  var head = document.createElement('div'); head.className = 'chead';
+  var t = document.createElement('span'); t.className = 'ctitle'; t.textContent = title;
+  var code = document.createElement('span'); code.className = 'ccode';
+  code.textContent = 'Código ' + card.code;
+  head.appendChild(t); head.appendChild(code);
+  wrap.appendChild(head);
+
+  var letters = document.createElement('div'); letters.className = 'letters';
+  'BINGO'.split('').forEach(function (l, i) {
+    var s = document.createElement('span');
+    s.textContent = l; s.style.color = LETTER_COLORS[i];
+    letters.appendChild(s);
+  });
+  wrap.appendChild(letters);
+
+  var grid = document.createElement('div'); grid.className = 'cgrid';
+  card.grid.forEach(function (n, i) {
+    var b = document.createElement('button');
+    if (i === 12) {
+      b.className = 'free marked';
+      b.innerHTML = '<svg><use href="#i-star"/></svg>';
+      b.setAttribute('aria-label', 'Centro livre');
+    } else {
+      var num = document.createElement('span');
+      num.textContent = n;
+      b.appendChild(num);
+      if (card.marks[i]) {
+        b.className = 'marked';
+        var stamp = document.createElement('span');
+        stamp.className = 'stamp';
+        stamp.style.setProperty('--stamp-rot', (((seed + i * 37) % 17) - 8) + 'deg');
+        b.appendChild(stamp);
+      }
+      b.setAttribute('aria-label', labelFor(n, 75) + (card.marks[i] ? ' marcado' : ''));
+      b.addEventListener('click', function () { toggleMark(card, i); });
+    }
+    if (winCells[i]) b.className += ' winline';
+    grid.appendChild(b);
+  });
+  wrap.appendChild(grid);
+
+  var banner = document.createElement('div');
+  banner.className = 'winbanner' + (wins.full || wins.lines.length ? ' show' : '');
+  banner.textContent = wins.full ? '🎉 BINGO! Cartela cheia!'
+    : (wins.lines.length ? '⭐ Linha completa!' : '');
+  wrap.appendChild(banner);
+
+  var foot = document.createElement('div'); foot.className = 'cfoot';
+  var shareBtn = document.createElement('button');
+  shareBtn.className = 'tagbtn';
+  shareBtn.textContent = 'Compartilhar cartela';
+  shareBtn.addEventListener('click', function () { shareCard(card); });
+  var clearBtn = document.createElement('button');
+  clearBtn.className = 'tagbtn';
+  clearBtn.textContent = 'Limpar marcações';
+  clearBtn.addEventListener('click', function () {
+    card.marks = card.marks.map(function (_, i) { return i === 12; });
+    card.celebrated = [];
+    if (state.autoMark) markDrawnOnCard(card);
+    renderCards();
+    if (state.shared && card === state.shared) saveSharedMarks();
+    saveState();
+  });
+  foot.appendChild(shareBtn); foot.appendChild(clearBtn);
+  wrap.appendChild(foot);
+  return wrap;
+}
+function renderCards() {
+  syncCardsQty();
+  renderTracking();
+  var batch = $('batch-card');
+  if (batch) batch.style.display = state.cards.length && !state.guest ? '' : 'none';
+  var filtered = filterCardsByCode(state.cards, state.cardSearch);
+  var visible = filtered.slice(0, state.cardsVisible);
+  var count = $('cards-count');
+  if (count) {
+    count.textContent = state.cardSearch
+      ? filtered.length + (filtered.length === 1 ? ' cartela encontrada' : ' cartelas encontradas') +
+        ' para “' + state.cardSearch + '”.'
+      : state.cards.length + (state.cards.length === 1 ? ' cartela gerada' : ' cartelas geradas') +
+        ' · mostrando ' + visible.length + ' de ' + filtered.length + '.';
+  }
+  var list = $('cards-list');
+  list.innerHTML = '';
+  $('cards-empty').style.display = state.cards.length ? 'none' : '';
+  if (state.cards.length && !filtered.length) {
+    var none = document.createElement('p');
+    none.className = 'hint'; none.style.textAlign = 'center';
+    none.textContent = 'Nenhuma cartela com esse código. Confira as letras e tente de novo.';
+    list.appendChild(none);
+  }
+  /* Renderiza em lotes de 20 para a tela seguir leve com 100 cartelas.
+     No modo convidado, nenhuma outra cartela é renderizada. */
+  if (!state.guest) {
+    var frag = document.createDocumentFragment();
+    visible.forEach(function (card) {
+      frag.appendChild(cardElement(card, 'Cartela ' + (state.cards.indexOf(card) + 1)));
+    });
+    list.appendChild(frag);
+  }
+  var more = $('cards-more');
+  if (more) {
+    more.style.display = filtered.length > visible.length && !state.guest ? '' : 'none';
+    more.textContent = 'Mostrar mais cartelas (' + visible.length + ' de ' + filtered.length + ')';
+  }
+  if (state.shared) {
+    var sharedList = $('shared-list');
+    sharedList.innerHTML = '';
+    sharedList.appendChild(cardElement(state.shared, 'Minha cartela'));
+  }
+}
+/* Base canônica da página das cartelas: mesmo gerando o link no app ou no
+   arquivo local, quem recebe abre a página hospedada. A cartela viaja só
+   no fragmento (#), que não é enviado ao servidor. */
+var CARD_LINK_BASE = 'https://cedson7.github.io/bingo-fortal/';
+function cardLink(card) {
+  return CARD_LINK_BASE + '#cartela=' + encodeCard(card);
+}
+function cardText(card) {
+  var rows = [];
+  for (var r = 0; r < 5; r++) {
+    var cells = [];
+    for (var c = 0; c < 5; c++) {
+      var n = card.grid[r * 5 + c];
+      cells.push(n === 0 ? '★' : String(n).padStart(2, '0'));
+    }
+    rows.push(cells.join('  '));
+  }
+  return '🎱 Sua cartela do Bingo Fortal (código ' + card.code + ')\n' +
+    'B    I    N    G    O\n' + rows.join('\n') +
+    '\nAbra o link abaixo no seu celular: sua cartela abre na tela e você marca tocando em cada número anunciado (toque de novo para desfazer).\n' + cardLink(card);
+}
+function shareCard(card) {
+  var text = cardText(card);
+  if (navigator.share) {
+    navigator.share({ title: 'Cartela do Bingo Fortal', text: text }).catch(function () {});
+  } else {
+    copyText(text, 'Cartela copiada! Cole onde quiser enviar 📋');
+  }
+}
+function saveSharedMarks() {
+  if (state.shared) store('shared.' + state.shared.code, state.shared.marks);
+}
+function checkSharedHash() {
+  var m = location.hash.match(/^#cartela=(.+)$/);
+  if (!m) return false;
+  var card = decodeCard(decodeURIComponent(m[1]));
+  if (!card) { toast('Esse link de cartela não é válido'); return false; }
+  var marks = store('shared.' + card.code);
+  card.marks = Array.isArray(marks) && marks.length === 25
+    ? marks : card.grid.map(function (_, i) { return i === 12; });
+  card.celebrated = cardWins(card.marks).lines.slice();
+  if (cardWins(card.marks).full) card.celebrated.push('full');
+  state.shared = card;
+  /* Modo convidado: quem recebe vê somente a própria cartela.
+     O rastreio e as demais cartelas ficam só com quem chama as pedras,
+     então nada do organizador é renderizado neste aparelho. */
+  state.guest = true;
+  document.body.classList.add('guest');
+  state.cards = [];
+  state.history = [];
+  $('tracking-list').innerHTML = '';
+  $('tracking-list-2').innerHTML = '';
+  $('cards-list').innerHTML = '';
+  $('history-list').innerHTML = '';
+  renderCards();
+  go('shared');
+  return true;
+}
+window.addEventListener('hashchange', checkSharedHash);
+
+/* ---------- Início ---------- */
+function applyDemo() {
+  var demo = new URLSearchParams(location.search).get('demo');
+  if (!demo) return;
+  if (demo === 'chamador') {
+    state.total = 75;
+    state.drawn = [7, 18, 23, 34, 41, 47, 52, 58, 63, 69, 72, 14];
+  } else if (demo === 'rastreio' || demo === 'alerta') {
+    state.total = 75;
+    state.cardsQty = 3;
+    state.cards = [
+      { code: 'PERTO1', grid: [3,18,34,52,68, 7,22,38,55,71, 11,27,0,58,74, 5,20,41,49,63, 14,29,44,60,75],
+        marks: [], celebrated: [] },
+      { code: 'LINHA1', grid: [1,16,31,46,61, 4,19,35,50,66, 9,24,0,57,72, 6,21,39,53,69, 13,28,43,59,73],
+        marks: [], celebrated: [] },
+      { code: 'JOGO22', grid: [2,17,32,47,62, 8,23,37,54,70, 10,26,0,56,65, 12,25,40,51,67, 15,30,45,48,64],
+        marks: [], celebrated: [] }
+    ];
+    /* PERTO1 fica a 1 pedra da cheia (falta O-75); LINHA1 já fez linha. */
+    state.drawn = state.cards[0].grid.filter(function (n) { return n && n !== 75; })
+      .concat([1,16,31,46,61]).filter(function (n, i, a) { return a.indexOf(n) === i; });
+    state.cards.forEach(function (card) {
+      card.marks = card.grid.map(function (n, i) {
+        return i === 12 || state.drawn.indexOf(n) >= 0;
+      });
+      card.celebrated = cardWins(card.marks).lines.slice();
+    });
+    if (demo === 'alerta') {
+      setTimeout(function () {
+        showTrackingAlert([{ type: 'full', code: 'PERTO1', picked: 75 }], 75);
+      }, 250);
+    }
+  } else if (demo === 'cartelas') {
+    state.total = 75;
+    state.drawn = [7, 18, 23, 34, 41, 47, 52, 58];
+    state.autoMark = true;
+    state.cardsQty = 100;
+    state.cards = generateCards(100).map(function (card) {
+      var full = { code: card.code, grid: card.grid,
+        marks: card.grid.map(function (_, i) { return i === 12; }), celebrated: [] };
+      markDrawnOnCard(full);
+      return full;
+    });
+    setTimeout(function () { go('cards'); }, 60);
+  }
+}
+loadState();
+/* Link de cartela = modo convidado desde o primeiro desenho da tela,
+   para o rastreio nunca aparecer nem por um instante. */
+if (/^#cartela=/.test(location.hash)) {
+  state.guest = true;
+  document.body.classList.add('guest');
+  state.cards = [];
+  state.history = [];
+} else {
+  applyDemo();
+}
+initGlobe();
+renderCaller();
+renderCards();
+renderHistory();
+if (!checkSharedHash()) go('caller');
+if (!reducedMotion) wakeGlobe();
+</script>
+</body>
+</html>
